@@ -84,7 +84,7 @@ folder or a public page without asking the user.
 - [ ] Offers: all offers per candidate, reference first, with links or "no link"
 - [ ] Price ladder, with the "same product, different price", seller effect and
       sensitivity lines
-- [ ] Scorecard (D1-D8, `U` where unknown) and the evidence-coverage line
+- [ ] Scorecard (D1-D8, `U` where unknown) with the "How to read the scores" block of `templates/report.md` kept, and the evidence-coverage line
 - [ ] Trust: brand, Trust: seller, Review integrity
 - [ ] Red flags with check states
 - [ ] Verdict and confidence, with "Where to buy" under each recommended pick

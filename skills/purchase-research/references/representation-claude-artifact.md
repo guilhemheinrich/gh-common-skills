@@ -102,6 +102,7 @@ the rail, faded, with the dominator named, and are not rungs.
 
 - Summary before detail: verdict strip on the first screen, then the ladder, then the evidence.
 - The price ladder is the main graphic and is drawn proportionally to price on a labelled scale, with the budget ceiling as a vertical line and the tolerance zone hatched. Connectors are coloured by step verdict AND differ in stroke style (solid, dashed, dotted), and the verdict is always written as text too.
+- The Notation section keeps its collapsed reading guide ("Comment lire les notes"), generic data in `LABELS.guide`; translate it with the other labels, never drop it.
 - Colour is never the only carrier of meaning: scores print their number, `U` is hatched and dashed and prints "U", check states print their name.
 - Semantic colours (good, warn, crit, unknown) are separate from the accent (petrol) and only ever mean a verdict or a state.
 - Three visually distinct kinds in step cards: measured gains (solid, "+"), measured losses (solid, "minus"), claimed-not-measured (dashed, hatched, "?").

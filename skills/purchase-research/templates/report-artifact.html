@@ -248,6 +248,15 @@ table.grid th .sub{display:block;font:400 .74rem var(--f-mono);color:var(--ink-3
 .dock dt{font:500 .68rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
 .dock dd{margin:0}
 .dock table{margin-top:6px}
+.dock .note-n{display:block;font-size:.8rem;color:var(--ink-2)}
+details.guide{margin:0 0 14px;border:1px solid var(--rule);background:var(--surface);font-size:.9rem}
+details.guide>summary{cursor:pointer;padding:8px 14px;font-weight:600;color:var(--accent)}
+details.guide>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+details.guide dl{margin:0;padding:0 14px 10px;display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 16px;max-width:90ch}
+details.guide dt{font-weight:700}
+details.guide dd{margin:0;color:var(--ink-2)}
+details.guide dd ul{margin:4px 0 0;padding-left:18px}
+@media (max-width:560px){details.guide dl{grid-template-columns:1fr;gap:2px}details.guide dd{margin-bottom:8px}}
 
 /* offers */
 .spread{margin-top:10px;padding:10px 14px;border:1px solid var(--rule);background:var(--surface);font-size:.9rem}
@@ -912,7 +921,31 @@ const LABELS = {
     lead: "Chaque dimension est notée de 0 à 4 ; U (hachuré) signifie inconnu, jamais zéro. Touchez ou survolez une case, ou sélectionnez-la au clavier, pour voir ses sous-notes et ses sources.",
     showExtra: "Afficher les candidats dominés, écartés ou non éligibles", scale: "Échelle", mean: "moy.",
     hint: "Sélectionnez une case pour afficher le détail.", score: "Note", n: "n", conf: "Confiance", sub: "Sous-notes", src: "Sources", note: "Note", partial: "Partiel",
-    unrounded: "Moyenne non arrondie", criterion: "Critère", result: "Mesure", d1: "Adéquation (critères éliminatoires)"
+    unrounded: "Moyenne non arrondie", criterion: "Critère", result: "Mesure", d1: "Adéquation (critères éliminatoires)",
+    nHelp: "n = nombre de sources indépendantes", uHelp: "U : inconnu (aucune preuve utilisable)"
+  },
+  guide: {
+    title: "Comment lire les notes",
+    rows: [
+      { t: "Note de 0 à 4", d: "0 mauvais (prouvé), 1 sous la moyenne, 2 acceptable, 3 bon, 4 excellent. Le 4 veut dire « haut de la catégorie » d'après une référence extérieure, jamais « meilleur que les autres candidats ». Seule la dimension D7 (coût par an) est relative à l'ensemble des candidats." },
+      { t: "U", d: "Inconnu : aucune preuve utilisable. Ce n'est ni 0 ni 2. Une fiche de marque seule ne suffit pas pour noter." },
+      { t: "n (par exemple n=2)", d: "Nombre de sources indépendantes derrière la note, pas le nombre d'avis ni de pages. n=1 : confiance faible ; n=2 : moyenne ; n=3 ou plus : élevée. Deux articles qui reprennent un même test comptent pour une source ; les miroirs d'un même registre comptent pour une ; les déclarations de la marque (fiche technique, indice déclaré) ne comptent pas." },
+      { t: "Confiance", d: "La lecture de n ci-dessus, plus la mention « provisoire » quand une vérification clé manque (par exemple l'âge légal de l'entité n'est pas vérifié)." },
+      { t: "D1", d: "PASS : confirmé. FAIL : confirmé non respecté, le candidat est écarté. UNVERIFIED : non confirmé, jamais traité comme réussi ; le candidat reste « conditionnel »." },
+      { t: "Niveaux T0 à T4", d: "Confiance dans la marque (D4) et le vendeur (D5), selon l'âge légal de l'entité, plafonnée par le pire signal négatif :", list: [
+        "T0 : non identifiable, en liquidation ou fraude documentée.",
+        "T1 : entité de moins de 2 ans, ou problème grave (sauvegarde, propriété opaque, litiges non résolus).",
+        "T2 : 2 à 5 ans, ou signaux minces ou mitigés (comptes fragiles, avis Trustpilot défavorables).",
+        "T3 : 5 à 10 ans, ou après-vente peu documentée ou rappels mal gérés.",
+        "T4 : plus de 10 ans, comptes sains, aucun rappel mal géré, avis indépendants solides, présence locale."
+      ] },
+      { t: "Modèle testé", d: "Exact : même référence ou matériel identique. Voisin : même famille mais des différences ; il compte au plus n=1 et jamais pour la dominance. Sans rapport : ignoré." },
+      { t: "États de vérification", d: "Chaque vérification a un de ces états :", list: [
+        "VERIFIED-PRESENT : vérifié, trouvé.",
+        "VERIFIED-ABSENT : vérifié, rien n'existe (seul état qui peut fonder un veto « introuvable »).",
+        "NOT-CHECKED : non vérifié (page inaccessible ou hors d'atteinte), pas « rien trouvé » ; compte comme U et baisse la confiance."
+      ] }
+    ]
   },
   dims: {
     D1: "D1 Adéquation", D2: "D2 Performance mesurée", D3: "D3 Durabilité et réparabilité", D4: "D4 Confiance marque",
@@ -1353,9 +1386,9 @@ const LABELS = {
     function add(k, v) { if (v != null && v !== "") dl.appendChild(el("div", null, el("dt", null, k), el("dd", null, v))); }
     if (d === "D1") add(T("scorecard.score"), d1Chip(x ? x.state : "UNVERIFIED"));
     else {
-      add(T("scorecard.score"), scoreChip(x.score));
+      add(T("scorecard.score"), x.score == null || x.score === U ? el("span", null, scoreChip(x.score), el("span", { "class": "note-n" }, T("scorecard.uHelp"))) : scoreChip(x.score));
       if (x.unrounded != null) add(T("scorecard.unrounded"), nf(x.unrounded));
-      if (x.n != null) add(T("scorecard.n"), "n=" + x.n);
+      if (x.n != null) add(T("scorecard.n"), el("span", null, "n=" + x.n, el("span", { "class": "note-n" }, T("scorecard.nHelp"))));
       if (x.confidence) add(T("scorecard.conf"), x.confidence);
       if (x.partial) add(T("scorecard.partial"), x.partial);
     }
@@ -1431,7 +1464,13 @@ const LABELS = {
     var tools = el("div", { "class": "tools" }, hasExtra ? el("label", { "for": "show-extra" }, cb, T("scorecard.showExtra")) : null, sc);
     var first = (R.verdicts && R.verdicts.best_value && R.verdicts.best_value.candidate) || cands[0].id;
     select(first, "D2");
-    return sec("scorecard", "scorecard", el("p", { "class": "lead" }, T("scorecard.lead")), tools, wrap, odock, dock);
+    var gl = el("dl");
+    LABELS.guide.rows.forEach(function (r) {
+      gl.appendChild(el("dt", null, r.t));
+      gl.appendChild(el("dd", null, r.d, r.list ? el("ul", null, r.list.map(function (s) { return el("li", null, s); })) : null));
+    });
+    var guide = el("details", { "class": "guide" }, el("summary", null, T("guide.title")), gl);
+    return sec("scorecard", "scorecard", el("p", { "class": "lead" }, T("scorecard.lead")), guide, tools, wrap, odock, dock);
   }
 
   /* ---- offers ---- */

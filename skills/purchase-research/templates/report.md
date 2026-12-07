@@ -71,6 +71,13 @@ Seller effect (D5 is excluded from dominance: which result would change with oth
 Sensitivity line (which result flips if one dimension is dropped):
 
 ## Scorecard
+### How to read the scores
+- Scale 0-4: 0 poor (evidenced), 1 below average, 2 acceptable, 3 good, 4 top of the category reference (never relative to the other candidates; only D7 is).
+- `U`: unknown, no usable evidence. Not 0, not 2.
+- `n`: number of INDEPENDENT sources behind a score (not reviews or pages). n=1 low confidence, n=2 medium, n>=3 high. "provisional": a key check is missing.
+- T0-T4 (D4 brand, D5 seller): the lower of the legal age level (under 2 years T1, 2-5 T2, 5-10 T3, over 10 T4) and a cap set by the worst negative signal (thin or mixed signals T2, weak after-sales T3, unidentifiable or liquidation T0). T4 also needs a clean record. Rules: `references/trust-assessment.md`.
+- D1: PASS confirmed, FAIL eliminated, UNVERIFIED not confirmed (never counted as passed). Rules: `references/scorecard.md`.
+
 | Dimension | [A](reference offer URL) | [B](reference offer URL) | [C](reference offer URL) |
 |---|---|---|---|
 | D1 Fit (PASS / FAIL / UNVERIFIED) | | | |

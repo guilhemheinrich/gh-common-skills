@@ -160,7 +160,8 @@ method file and one template:
 A further format gets the same pair (`references/representation-<name>.md` and a
 template). Every format carries the same content, the same offer links (each
 model one click from its offers) and the same `U` for unknowns; a format never
-fills a gap. Sharing rules (private by default; personal-layer content is not
+fills a gap. Every format also carries a reading guide for the notation (scale,
+`U`, `n`, trust levels). Sharing rules (private by default; personal-layer content is not
 shared without asking) live in the reference files.
 
 ## Anti-patterns
