@@ -32,6 +32,8 @@
 #                 degraded = blocked, robots-forbidden, or a JS app whose content
 #                   is not in the fetched HTML (use a browser tool or the user's browser)
 #                 paywalled = readable, results behind a subscription
+#                 When a source is blocked for one tool, try another tool the
+#                 session offers (fetch MCP, browser pane); never bypass a bot check.
 #
 # Rules: tier A/B sources can carry a score; tier C sources never decide a score
 # ALONE (D6 is built from at least 2 tier C platforms that pass the integrity
@@ -86,14 +88,14 @@
   url: https://www.rtings.com
   search_url: https://www.rtings.com/search?q={query}
   kind: lab_test
-  categories: [tv, monitor, headphones, soundbar, mouse, keyboard, laptop, vacuum, washer]
+  categories: [tv, monitor, headphones, soundbar, mouse, keyboard, laptop, vacuum, robot-vacuum, washer]
   region: [intl]
   measures: "Standardised, repeatable lab measurements with public methodology and comparison tools."
   independence: affiliate_funded
-  caveats: "Affiliate and paid-insider model; units are bought at retail. Mostly US models; EU model numbers can differ. Some detail is behind the Insider tier."
+  caveats: "Affiliate and paid-insider model; units are bought at retail. Mostly US models; EU model numbers can differ. Some detail is behind the Insider tier. The robot-vacuum silo is paywalled (page data flags a triggered paywall; plain fetch returns only titles and menus). /vacuum/ URLs redirect to /robot-vacuum/ (use https://www.rtings.com/robot-vacuum)."
   tier: A
   last_checked: 2026-12-06
-  status: ok
+  status: paywalled
 
 - id: notebookcheck
   name: Notebookcheck
@@ -103,10 +105,10 @@
   region: [intl]
   measures: "In-depth measured reviews: performance, thermals, noise, battery, display, repairability notes."
   independence: affiliate_funded
-  caveats: "Affiliate-funded; some units supplied by manufacturers (disclosed in reviews). The site returns 403 to plain scripted requests: use a browser tool."
+  caveats: "Affiliate-funded; some units supplied by manufacturers (disclosed in reviews). Readable with the standard fetch tools on 2026-12-06 (an earlier plain scripted request got 403: fall back to a browser tool)."
   tier: A
   last_checked: 2026-12-06
-  status: degraded
+  status: ok
 
 - id: which
   name: Which?
@@ -190,12 +192,13 @@
 - id: trustpilot
   name: Trustpilot
   url: https://www.trustpilot.com
+  search_url: https://fr.trustpilot.com/review/{domain}
   kind: user_reviews
   categories: [all]
   region: [intl]
-  measures: "Shop and brand reviews (not product reviews), TrustScore, rating distribution, invited-vs-organic labels, company replies. Company pages follow the pattern /review/{domain} (pattern not fetch-verified)."
+  measures: "Shop and brand reviews (not product reviews), TrustScore, rating distribution, invited-vs-organic labels, company replies. Company pages follow the pattern /review/{domain}. A page gives rating, review count, star histogram, claimed or unclaimed profile, whether the company invites reviews (the French wording for no invitation is Aucune trace de demande d'avis), review dates, top themes and a list of comparable companies."
   independence: merchant_paid
-  caveats: "Gameable: companies can invite only happy customers and pay for tools. Its robots.txt forbids autonomous fetching and scripted requests get 403, so read it through a browser tool or ask the user. Shop-level: use for D4 and D5, never D6. Apply references/trust-assessment.md before using any number."
+  caveats: "Gameable: companies can invite only happy customers and pay for tools. Its robots.txt forbids autonomous fetching and plain fetch tools get 403. Readable with a browser tool (verified 2026-12-06): wait for the interstitial to finish by itself and do not bypass any challenge. URL pattern https://fr.trustpilot.com/review/{domain}, with the domain exactly as Trustpilot lists it (for example www.dreametech.com). Shop-level: use for D4 and D5, never D6. Apply references/trust-assessment.md before using any number."
   tier: C
   last_checked: 2026-12-06
   status: degraded
@@ -389,12 +392,13 @@
 - id: rappelconso
   name: RappelConso
   url: https://rappel.conso.gouv.fr
+  search_url: https://tabular-api.data.gouv.fr/api/resources/5a4e7174-657c-4920-af1f-3440a996837c/data/?marque_produit__contains={query}
   kind: recall
   categories: [all]
   region: [fr]
   measures: "Official French database of product recalls, including non-food items."
   independence: government
-  caveats: "Includes food by default; filter on the category. Only covers products sold in France."
+  caveats: "Includes food by default; filter on the category. Only covers products sold in France. The home page (latest recalls) is readable, but the site has no verified search URL (guessed /recherche and /rechercher return 404). Verified search route (2026-12-06): the open dataset (RappelConso V2, https://www.data.gouv.fr/datasets/rappelconso-v2-rappels-de-produits) through the tabular API, resource id 5a4e7174-657c-4920-af1f-3440a996837c, with a lowercase substring filter, for example https://tabular-api.data.gouv.fr/api/resources/5a4e7174-657c-4920-af1f-3440a996837c/data/?marque_produit__contains=<brand> (a brand with no recall returns an empty data list; the same filter pattern works on modeles_ou_references and informations_complementaires). Search all three fields: a brand name can be absent from the brand column. The dataset's last entry date bounds what ABSENT means: it was 2026-11-27 when read on 2026-12-06 (sort by date_publication descending, page_size=1); state the date seen in the report. The API host data.economie.gouv.fr/api is robots-blocked for autonomous fetching; a dataviz page is at https://data.economie.gouv.fr/pages/rappel-conso-v2/."
   tier: A
   last_checked: 2026-12-06
   status: ok
@@ -567,10 +571,10 @@
   region: [fr]
   measures: "French price comparison with price history per product."
   independence: ad_funded
-  caveats: "Retailer-funded; partner shops only."
+  caveats: "Retailer-funded; partner shops only. WebFetch gets 403; the home page is readable with another fetch tool, but robots.txt disallows /search, so there is no usable search_url. Product pages (/p/...) are untested: use a browser tool or the user's browser."
   tier: B
   last_checked: 2026-12-06
-  status: ok
+  status: degraded
 
 - id: dealabs
   name: Dealabs
@@ -580,7 +584,7 @@
   region: [fr]
   measures: "Community-posted deals with votes and comments; useful to see whether a price is a real low."
   independence: community
-  caveats: "Self-reported deals, some promoted; temperature votes can be gamed. Signal only."
+  caveats: "Self-reported deals, some promoted; temperature votes can be gamed. Signal only. Search is JavaScript (no results in fetched HTML); individual deal pages are readable but often undated and expired."
   tier: C
   last_checked: 2026-12-06
   status: ok
@@ -754,5 +758,110 @@
   independence: government
   caveats: "Gateway to national registers: data and fees depend on the country; read each national register's own result."
   tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+# ---------------------------------------------------------------- added in fix pass 2 (fetch-verified 2026-12-06)
+- id: lavelab
+  name: Lavelab
+  url: https://lavelab.com
+  kind: lab_test
+  categories: [robot-vacuum, vacuum, fan]
+  region: [fr]
+  measures: "French tests with a published protocol and measured values (for robot vacuums: pickup in percent on hard floor and carpet, mopping out of 5, noise in dB at 1 m)."
+  independence: affiliate_funded
+  caveats: "Affiliate links, no disclosure seen on the pages read: treat as affiliate_funded. Raw measurements without a category median: pre-declare numeric thresholds (see D2 in references/scorecard.md). Home page and test pages readable by plain fetch. Before concluding that no test exists, search the lab's own sitemap: https://lavelab.com/tests-sitemap.xml lists every test URL (fetch-verified 2026-12-06; large, read it in parts with start_index; it includes translated /es/ and /it/ pages). The tests index https://lavelab.com/tests/ is filterable by category and shows 141 articles (2026-12-06). Extraction note (from the second robot-vacuum test run, not re-verified in the third fix pass): read the measured values in the 'Performances' section tables headed 'QUANTITE / RESULTAT'; the protocol differs per category and sometimes per test (for example beads and salt versus coffee and rice for pickup), so record the protocol with each value and compare it with the declared one."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: labomaison
+  name: Labo Maison
+  url: https://labomaison.com
+  kind: editorial_review
+  categories: [appliance, vacuum, robot-vacuum, tv]
+  region: [fr]
+  measures: "French editorial tests and comparisons for household products, with some measured values such as noise."
+  independence: affiliate_funded
+  caveats: "Affiliate-funded (affiliate widgets). WebFetch got 403 but the mcp fetch tool reads it. Editorial: D2 without a lab measurement is capped at 2."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: electrodepot
+  name: Electro Depot
+  url: https://www.electrodepot.fr
+  kind: merchant_check
+  categories: [appliance, vacuum, robot-vacuum, tv]
+  region: [fr]
+  measures: "Readable French retailer pages: dated prices, review counts and averages, repairability index (manufacturer-declared), legal manufacturer identity, warranty terms."
+  independence: merchant_paid
+  caveats: "Merchant-collected reviews (count and average, usually no histogram: INCONCLUSIVE for the D6 test, see trust-assessment.md section B); tier C for reviews. Useful for dated prices and declared data. Stocks a limited set of brands: do not let its range define the candidate set alone."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+- id: boulanger
+  name: Boulanger
+  url: https://www.boulanger.com
+  kind: merchant_check
+  categories: [appliance, vacuum, robot-vacuum, tv]
+  region: [fr]
+  measures: "French retailer listing and product pages: dated prices, stock, specifications, merchant-collected review counts. Hosts both its own sales and marketplace third-party sellers."
+  independence: merchant_paid
+  caveats: "Fetch-tested 2026-12-06: the listing https://www.boulanger.com/c/aspirateur-robot returned only editorial text (no offers) and the home page returned an error to the fetch tool, so product data was not confirmed here: try a browser pane or ask the user. Product pages (ref/ pages) were not fetch-verified. To tell 'sold by Boulanger' from a marketplace third party, read the seller line on the product page: a third-party seller shows its own name or handle; then use the seller page route in references/trust-assessment.md, section C. Merchant-collected reviews: tier C. Marketplace prices can be several times the retailer's own price for the same model."
+  tier: C
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: ecovacs-fr-shop
+  name: Ecovacs France shop (brand shop)
+  url: https://www.ecovacs.com/fr
+  kind: merchant_check
+  categories: [robot-vacuum, vacuum]
+  region: [fr]
+  measures: "Brand shop pages: specifications, prices and warranty terms as claimed by the brand, with the brand's own sale terms."
+  independence: merchant_paid
+  caveats: "Brand claims only: they never raise a score (see the evidence floor in references/scorecard.md). The home page was readable by the fetch tool on 2026-12-06; product pages and delivery costs were not fetch-verified. The brand is the seller here: assess D4 and D5 separately, both can read the same Trustpilot page (say so)."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+- id: roborock-fr-shop
+  name: Roborock France shop (brand shop)
+  url: https://fr.roborock.com
+  kind: merchant_check
+  categories: [robot-vacuum, vacuum]
+  region: [fr]
+  measures: "Brand shop pages: specifications, prices and warranty terms as claimed by the brand, with the brand's own sale terms."
+  independence: merchant_paid
+  caveats: "Brand claims only: they never raise a score. Fetch-tested 2026-12-06: the home page returned an unrendered template (promotion widgets, no product data) and a collection page returned 429, so use a browser pane or ask the user. The brand is the seller here: assess D4 and D5 separately."
+  tier: C
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: taenk
+  name: Forbrugerradet Taenk
+  url: https://www.taenk.dk
+  kind: lab_test
+  categories: [all]
+  region: [eu]
+  measures: "Danish consumer-organisation tests (ICRT member): scores and comparisons for many household and electronic products."
+  independence: independent
+  caveats: "Tests and scores are behind a membership login; the free pages show only that tests exist. Member of ICRT: a joint campaign counts once with Que Choisir, Test-Achats and others. Danish language."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: wikipedia
+  name: Wikipedia
+  url: https://www.wikipedia.org
+  kind: community
+  categories: [all]
+  region: [intl]
+  measures: "Company founding dates, ownership structure and publicly reported controversies, for brands that have an article."
+  independence: community
+  caveats: "Use only for founding dates, ownership and controversies, and always cross-check on a registry or a primary source (articles can disagree with each other on dates). Never a score source."
+  tier: C
   last_checked: 2026-12-06
   status: ok

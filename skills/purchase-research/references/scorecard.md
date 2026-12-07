@@ -37,11 +37,21 @@ anchored outside the set of candidates.
     campaigns: a shared test counts once;
   - a value declared by the manufacturer and republished by a registry or index
     site (EPREL, the French repairability index) is the manufacturer's claim,
-    not an independent source.
+    not an independent source. It may fill its sub-score marked "declared"
+    (cap rule in D3).
 - Funding: tier C sources never decide a score ALONE. `merchant_paid` sources
   are tier C. `affiliate_funded` labs (tier B) may carry a score, but D2 = 4
   requires at least one source with independence `independent`, or two
   affiliate-funded labs with different owners.
+- Model match (for every test or measurement used for a candidate), three states:
+  - EXACT: same model number, or documented identical hardware;
+  - SIBLING: same family, differences listed (suction, arm, station, bundle).
+    A sibling test may feed D2 at most at n=1, flagged "sibling". It never raises
+    confidence (when an EXACT source exists, a sibling adds nothing to n), and
+    a D2 resting on a sibling test is NOT in the common known set for dominance
+    (the candidate is "not comparable" on D2, see the dominance rules);
+  - UNRELATED: unusable, ignored.
+  Record the match state next to the model tested.
 - Test freshness: record each test's PUBLICATION date and the exact model number
   or revision tested, for every source. Soft flag if a key score rests on tests
   older than 24 months, or if a silent revision under the same model number is
@@ -53,7 +63,13 @@ Category criteria and the named inputs of D2/D3 are sub-scores. Dimension score
 = rounded mean (half up) of its sub-scores, excluding `U` sub-scores (count and
 show how many were excluded), capped at 1 if any sub-score is 0. If every
 sub-score is `U`, the dimension is `U`. A criterion extends exactly ONE
-dimension. Show the sub-scores next to the dimension score.
+dimension. Show the sub-scores next to the dimension score. Also show the
+UNROUNDED mean next to the rounded score (for example `3 (mean 2.75)`).
+
+A criterion that a profile builds from two sub-scores (for example pickup on
+hard floor and on carpet) is first aggregated by their mean rounded half up;
+that single value is the criterion's sub-score in the dimension mean. If one of
+the two is `U`, the criterion takes the other one and the exclusion is shown.
 
 ## D1 Fit to need (gate)
 
@@ -68,6 +84,14 @@ per must-have:
   cannot be "recommended"; it may appear as "conditional: confirm X before
   buying".
 
+A must-have may be quantitative (for example "autonomy of at least 7 days at N
+uses per week"). Its default state is UNVERIFIED until a source supports the
+figure. Contradictory data on a must-have is UNVERIFIED, never PASS. For a
+technology must-have, the contradiction is between two different TECHNOLOGIES
+(for example a rotating tower versus a solid-state time-of-flight sensor versus
+a line laser); a different NAME for the same technology is not a contradiction.
+The category profile gives the glossary of names.
+
 Nice-to-haves are listed but not scored here.
 
 ## D2 Measured performance
@@ -77,7 +101,12 @@ declare the key criteria (maximum 4). Rate each key criterion on 0-4 against
 the lab's own category reference (its median, its rating band or its category
 ranking), never against the other candidates. D2 = rounded mean (half up) of
 the key criteria, capped at 1 if any key criterion is 0. Show per-criterion
-sub-scores.
+sub-scores and the unrounded mean next to the rounded D2.
+
+D2 difference rule (gain and dominance): a candidate is higher on D2 than
+another only if the UNROUNDED means differ by at least 0.5, or at least two key
+criteria differ in its favour. A smaller gap is a tie on D2, even when the
+rounded scores differ.
 
 | Score | Anchor (per criterion) |
 |---|---|
@@ -87,9 +116,14 @@ sub-scores.
 | 3 | Clearly above median, upper band |
 | 4 | Top of the lab's own category ranking or top rating band, no weak spot |
 
-Evidence: a lab measurement (ideally 2 labs for 3; 4 needs 2 or more labs that
-agree plus the funding condition above). Without a lab measurement: cap at 2,
-n=1 editorial.
+Evidence: a lab measurement. D2 = 3 is allowed with one measuring lab, marked
+n=1; D2 = 4 needs two agreeing labs plus the funding condition above. Without a
+lab measurement: cap at 2, n=1 editorial.
+
+Lab with raw measurements but no category reference (no median, band or
+ranking): fix numeric thresholds BEFORE looking at the candidates (in step 1,
+or the defaults of the category profile), state them in the report, and cap D2
+at 3. Thresholds set after reading the results are post hoc and not allowed.
 
 ## D3 Durability and repairability
 
@@ -101,6 +135,12 @@ Four sub-scores, aggregated with the sub-score rule:
 | Spare parts duration, anchored to the LEGAL FLOOR of the category | Parts refused | Documented absence of a written commitment, or below the floor | At the legal minimum | Above the floor | Well above (about double or more) |
 | Repairability (index or iFixit) | Index below 2 of 10 | 2 to under 4 | 4 to under 6 | 6 to under 8 | 8 or more |
 | Commercial warranty beyond the legal guarantee | n/a | +0 years | +1 to 2 | +3 to 4 | +5 or more |
+
+Declared values: a manufacturer-declared index may fill its sub-score, marked
+"declared", but D3 then cannot exceed 2. D3 is `U` if every non-`U` sub-score
+is declared or is the legal-minimum default (the warranty row at +0 years, or
+spare parts at the legal minimum with no other source). A sub-score that is
+only the legal-minimum default does not count as evidence.
 
 Notes: EU ecodesign rules already impose several years of spare parts for
 several large appliances (verify per category on EUR-Lex), so a long number is
@@ -151,7 +191,9 @@ expected repairs - expected resale value) / expected years of use.
 - Score = round(4 * (max - x) / (max - min)) over the candidates with a known
   cost per year (x is the candidate's cost). All equal, or (max - min) below 10%
   of min: every known candidate scores 2.
-- `U` if a major input (for example consumables) is unknown.
+- `U` if a major input (for example consumables) is unknown. An indicative
+  partial cost may be shown next to it, written `U (partial: X EUR/yr purchase
+  only)`; it is never scored.
 
 ## D8 Support and longevity
 
@@ -186,21 +228,45 @@ set, refuse to give a total. Never hide a low score or a `U` inside a total.
   offers are noted separately ("cheaper at seller X, not recommended because ...").
 - Ladder verdict per step up:
   - justified: the step buys a gain on an essential criterion, or a useful gain
-    whose stated value (from step 1) is at least the price delta;
+    whose value stated by the user (step 1) is at least the price delta;
   - partly justified: mixed (some gain, some irrelevant cost);
   - not justified: gains only on irrelevant criteria, or no measurable gain
     where measurements exist;
   - not demonstrated: the gain is claimed but not measured (`U`).
+- Value of useful gains: when the user states no value, only essential gains
+  can make a step "justified"; useful gains give "partly justified" at most.
 - Verdict order: first eliminate (hard flags, D1 FAIL), then mark UNVERIFIED
   candidates as conditional.
-- Dominance: a candidate that is >= another on every known common dimension and
-  cheaper or equal dominates it; the other is dominated.
+- Dominance: a candidate that is >= another on every known common PRODUCT and
+  BRAND dimension (D2, D3, D4, D6, D7, D8) and cheaper or equal dominates it; the
+  other is dominated. It needs at least one STRICT advantage (a lower reference
+  price, or a higher dimension; D2 counts as higher only under the D2 difference
+  rule). Conditions:
+  - Tie: if two candidates tie on price and on every known dimension (a D2 gap
+    below the D2 difference rule is a tie), neither dominates: keep both on ONE
+    rung and explain the trade-off with sub-scores.
+  - D2 must be in the common known set to declare dominance. Otherwise the
+    candidate is "not comparable" (conditional), not "dominated".
+  - If the deciding dimension has n=1, write "dominated (low confidence)" and
+    keep the candidate visible below the ladder.
+  - D5 is a property of the OFFER: it decides offer eligibility and is excluded
+    from dominance. The report states the seller effect separately (which
+    candidate would change rank if the offers came from other sellers).
+  - D1: a candidate with D1 UNVERIFIED never dominates a D1 PASS candidate. A
+    D1 PASS candidate may dominate an UNVERIFIED one; that one stays listed.
+  - Sensitivity line (required in the report): which result (a dominance, the
+    best value) flips if one dimension is dropped from the comparison.
 - Dominated candidates are removed from the ladder BEFORE it is built (listed
   separately, like ineligible offers), so no step compares against a product
   nobody should buy.
-- Best value = greedy climb: start at the cheapest eligible, non-dominated rung;
-  climb one step only while that step's verdict is "justified"; stop at the
-  first step that is not. The rung where you stop is the best value.
+- Best value = greedy climb: start at the cheapest eligible, non-dominated rung
+  AMONG THE CANDIDATES WHOSE D1 IS PASS; climb one step only while that step's
+  verdict is "justified"; stop at the first step that is not. The rung where you
+  stop is the best value. Conditional (D1 UNVERIFIED) candidates are listed
+  beside the ladder, each with "if confirmed, would sit here" (its price
+  position); they never start the climb. When a conditional candidate is
+  compared with the PASS rung just above it, the D1 confirmation that rung
+  already carries counts as an essential gain in that comparison.
 - Best if budget allows = the highest eligible rung X within the budget ceiling
   for which the DIRECT step (best value -> X), judged as one step with its full
   price delta and full gain, is "justified". If there is none, it is the same
@@ -248,10 +314,14 @@ Soft (warning):
 - Mandatory subscription or account for a core function.
 - Single-source evidence behind more than half of the scores.
 - List price inflated versus price history (fake discount).
+- Spread above 1.5x (maximum over minimum) between the sellers found for the
+  same EXACT model: "list-price game suspected" (default threshold, tunable).
 - Spare parts or updates promised verbally but not in writing.
 - Model sold under several model numbers with different components, or a silent revision under one model number.
 - Statutory rights not stated (soft only; read the terms of sale first).
 - A key score rests on tests older than 24 months.
+- Candidate set skewed by source reach (one retailer or one brand group; see
+  `candidate-selection.md`).
 - Seller based outside the buyer's jurisdiction with no EU or local representative.
 
 Category profiles add their own flags.

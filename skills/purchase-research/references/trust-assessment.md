@@ -19,12 +19,28 @@ Age level, from the legal creation date: under 2 years = T1 (young); 2 to 5
 years = T2 (some history); 5 to 10 years = T3 (several years); over 10 years =
 T4 (long track record).
 
+Which age counts: use the age of a group only if the group's ownership of the
+selling entity is verified; otherwise use the selling entity's own age. ALWAYS
+report separately the BRAND LAUNCH date (for a sub-brand) and the registration
+date of the EU selling entity, each with entity, date and source.
+
+The age level applies only with a LEGAL CREATION date from a primary registry.
+A date that only shows when a foreign entity's French record was opened (for
+example an INSEE or SIRENE opening date) is NOT a creation date: the entity age
+is NOT-CHECKED and gives no age level. Ways to verify ownership: the legal
+notice of the brand's shop naming the entity and its parent, an annual report,
+a stock exchange filing. Fallback for D4 only: when the selling entity is
+recent or its age is NOT-CHECKED, but the BRAND has a verifiable launch date and
+a product history, use the brand launch date as the age, and cap D4 at T2 (no
+T3 or T4) unless ownership is verified. With no age level and no fallback, D4
+is `U`. When sources disagree on a date, give both and name the source of each.
+
 | Cap | Negative signal |
 |---|---|
 | T0 | Cannot be identified; liquidation; documented fraud |
-| T1 | Safeguard or receivership; unresolved legal or consumer problems; opaque ownership |
-| T2 | Negative equity, unexplained revenue decline, late or absent filings; mixed or thin signals |
-| T3 | Past recalls handled slowly or partially; weak or absent after-sales evidence |
+| T1 | Safeguard or receivership; unresolved legal or consumer problems; opaque ownership; a publicly documented vulnerability the vendor refused to fix |
+| T2 | Negative equity, unexplained revenue decline, late or absent filings; mixed or thin signals; unpatched publicly documented vulnerabilities; the Trustpilot cap (see "Trustpilot reading checklist") |
+| T3 | Past recalls handled slowly or partially; weak or absent after-sales evidence; the Trustpilot cap for 30 to 99 reviews |
 
 T4 additionally requires healthy accounts, a clean recall history, strong
 independent reports and a local presence; otherwise cap at T3.
@@ -57,7 +73,8 @@ Platform PASS test (per platform, for D6): at least 30 product-level reviews
 for the exact model in the last 24 months; no burst (no 7-day window holding
 more than 30% of the reviews) unless explained by a launch; invited share below
 70% where the platform shows it; no documented fraud. Otherwise FAIL for that
-platform. Platforms fed by the same merchant invitations (for example a retailer
+platform. INCONCLUSIVE (volume known, but histogram or dates unknown) counts
+as FAIL for D6. Platforms fed by the same merchant invitations (for example a retailer
 product page and the review-collection service it uses) count as one platform.
 
 1. Volume. Small numbers do not support a rating; say so. Compare volume with the age of the company and its likely sales.
@@ -74,7 +91,9 @@ product page and the review-collection service it uses) count as one platform.
 
 Minimum viable checks doable with a plain fetch (when the full set is out of
 reach): volume, the histogram shown on the page, dates on the most recent page,
-and invited labels. If even those cannot be done, D6 is `U`.
+and invited labels. Retailer product pages commonly show a count and an average
+without a histogram: that case is INCONCLUSIVE, hence FAIL for D6 (see the
+PASS test). If even the minimum checks cannot be done, D6 is `U`.
 
 Turning this into D6 (owner sentiment):
 1. Keep only product-level reviews (checks 10, 11), from platforms that PASS.
@@ -85,13 +104,46 @@ Turning this into D6 (owner sentiment):
 The raw star average is never used directly. Report the cleaned themes and the
 distribution instead.
 
-Review-related soft flags: J-shaped distribution with a recent burst of 5-star
+### Trustpilot reading checklist (shop-level: D4 and D5 only, never D6)
+
+Record, for each brand or seller page (read with a browser tool, see the
+`trustpilot` entry in `sources.yaml`): rating; review count; share of 1-star
+and of 5-star reviews; claimed or unclaimed profile; invited or not; reviews in
+the last 12 months; recurring themes split into product, after-sales, delivery
+and refund; whether the company replies.
+
+Also record: the ALL-TIME histogram and the 12-month histogram when they
+differ (say which one the page shows). If the histogram contradicts the
+headline rating (for example a majority of 1-star reviews with a 3.5 rating),
+flag it and say so. If brand and seller share a domain, fill both report rows
+from the same page and say so.
+
+Cap rule (DEFAULT thresholds; the user can tune them, say so in the report),
+for a rating below 2.5 and a recurring specific after-sales or refund theme:
+- 100 reviews or more: cap that brand (D4) or seller (D5) at T2;
+- 30 to 99 reviews: cap at T3, plus the mandatory soft flag "thin shop-level
+  evidence";
+- under 30 reviews: no cap, same soft flag.
+
+A single detailed claim is a signal to look for corroboration, never a fact:
+label it [claim by one reviewer].
+
+Compare with category peers: a whole category can score low (for example robot
+vacuums). Report the peer scores Trustpilot lists, and treat a score as
+discriminating only relative to its peers.
+
+Review-related soft flags: "thin shop-level evidence" (under 100 reviews with a
+rating below 2.5); J-shaped distribution with a recent burst of 5-star
 reviews; heavy invitation bias; replies only to positive reviews; large
 cross-platform disagreement. Hard flag: documented review fraud.
 
 ## C. Seller (versus brand)
 
-Identify which kind of seller is offering the price:
+Identify which kind of seller is offering the price. For a marketplace
+third-party seller, the route to the legal entity is the marketplace's own
+seller page: Boulanger seller page, Amazon "Seller details", Cdiscount seller
+legal notice. If it is not reachable: D5 = `U`, the offer is not eligible, and
+do NOT search the registry by the seller's handle (handles are ambiguous).
 
 | Seller type | Notes |
 |---|---|
@@ -111,6 +163,11 @@ Checks:
 - Mediation: French law requires businesses selling to consumers to offer access to a consumer mediator (verify on Legifrance or economie.gouv.fr). For cross-border EU issues, the European Consumer Centre.
 - Seller history: age of the shop (domain, registry), number and dates of seller ratings on the marketplace, complaints in public reports. A seller registered less than 12 months ago is a soft flag.
 - Price versus history: check price trackers; a permanent "discount" from an inflated list price is not a bargain.
+
+D5 is never scored from the registry alone: the registry gives existence and
+age, shop-level reviews (Trustpilot checklist in B) give after-sales and
+delivery behaviour. A large, well-established retailer can still have a poor
+after-sales record: apply the Trustpilot cap.
 
 Score D5 per OFFER with the T0-T4 scale. The same candidate can be T4 at the
 brand store and T1 at an unknown third-party seller: report both.

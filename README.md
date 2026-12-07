@@ -10,8 +10,14 @@ are not tied to one project or company.
 skills/<name>/
   SKILL.md          method only, short; frontmatter name + description
   references/       details loaded on demand (profiles, data, guides)
-  templates/        output skeletons
+  templates/        output skeletons (templates/personal/ for private-layer notes)
 ```
+
+A skill may ship `references/personal-layer.md` plus `templates/personal/`
+(purchase-research does): an optional persistence layer of Markdown notes about
+the user (persona, preferred sources, past research, watch list), kept outside
+this repository (a Joplin notebook or a plain folder pointed to by an
+environment variable). The repository ships blank templates only.
 
 Current skills:
 

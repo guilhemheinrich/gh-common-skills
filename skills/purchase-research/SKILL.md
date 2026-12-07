@@ -45,7 +45,8 @@ reorder them.
 
 - `degraded` source: use a browser tool when available; otherwise send ONE
   batched request to the user listing the pages to open and what to read, and
-  continue with what is available.
+  continue with what is available. When the user cannot be asked, put that
+  batched "pages to open" list in the report instead.
 - `paywalled` lab: use the free summary or verdict visible without login, record
   it as such, never infer hidden scores.
 - Review integrity: do at least the minimum checks doable by plain fetch
@@ -58,14 +59,26 @@ reorder them.
 
 ## Pipeline
 
-Order: frame, profiles, candidates, scorecard, trust assessment, red flags,
-price ladder, verdict, output.
+Order: personal layer, frame, profiles, candidates, scorecard, trust assessment,
+red flags, price ladder, verdict, output.
+
+A change of need or budget in the middle of a run: re-run steps 3, 7 and 8, keep
+the evidence already gathered, and state the change at the top of the report.
+
+### 0. Load personal layer (optional)
+If a persistence store is reachable, read the user's profile, category sources
+and earlier research notes, and reuse what is still fresh. Rules, hierarchy and
+precedence in `references/personal-layer.md`. If no store is reachable, go on
+without one, reusing an earlier report if the user or the session provides one.
 
 ### 1. Frame the need
 Establish: use case, budget ceiling, must-haves (pass/fail gates), nice-to-haves,
 country of purchase (drives which sources and consumer law apply), horizon of
-use. Declare the key criteria for D2 (maximum 4). Ask what gains matter and
-roughly what the user would pay for them; otherwise assume and state it. Ask at
+use. Must-haves may be quantitative (rules in `references/scorecard.md`, D1).
+Declare the key criteria for D2 (maximum 4), with their numeric thresholds when
+the category profile provides defaults. Ask what gains matter and roughly what
+the user would pay for them; assume useful gains are worth 0 unless the user
+states a value, and state it. Ask at
 most a few questions, and only for critical missing information. Otherwise
 state your assumptions explicitly at the top of the report.
 
@@ -77,7 +90,8 @@ it, and state them to the user before scoring.
 
 ### 3. Build the candidate set
 Follow `references/candidate-selection.md`: at least two independent source
-types, price bands, the top lab-rated model of each band, 3 to 6 candidates.
+types, price bands, the top lab-rated model of each band (fallback and off-list
+sources are covered there), 3 to 6 candidates.
 Record why each candidate is in the set and which sources named it.
 
 ### 4. Fill the scorecard
@@ -103,7 +117,8 @@ checklist with check states. List every flag raised, with the evidence.
 ### 7. Build the price ladder (the spine of the output)
 Remove dominated candidates first (list them separately; rule in
 `references/scorecard.md`). Use each remaining candidate's reference offer (its
-cheapest eligible offer) and sort by price. For each step up, state:
+cheapest eligible offer) and sort by price. The climb starts among D1-PASS
+candidates; conditional ones sit beside the ladder (same file). For each step up, state:
 - the price delta;
 - what that delta measurably buys, from evidence and not from spec-sheet adjectives;
 - whether it matters for THIS use: essential, useful or irrelevant;
@@ -124,8 +139,25 @@ mapping in that file. State what would change the recommendation (a price
 drop, a missing data point, a changed need).
 
 ### 9. Output
-Write the chat summary using `templates/report.md`. Claude only: to publish the
-report as an artifact, read `references/claude-artifact-report.md`.
+Write the chat summary using `templates/report.md`. If a store is reachable,
+save the report as a research note, propose (never silently write) profile
+updates, and update the watch list on request
+(`references/personal-layer.md`). Claude only: to publish the report as an
+artifact, see "Artifact representation" below.
+
+## Artifact representation (Claude only, optional)
+
+The same findings can be shown as a designed page instead of flat Markdown: a
+proportional price-ladder graphic, a scorecard heat grid, trust and flag panels,
+linked sources. The chat summary stays the primary output; the page is an
+addition.
+- Method and rules: `references/claude-artifact-report.md` (read it first; it
+  sends you to the hosting guide, which wins over the file).
+- Template: `templates/report-artifact.html`. All content lives in one `REPORT`
+  object that mirrors `templates/report.md`; fill it from the finished report and
+  never fill gaps (unknown stays `U`).
+- The page is private to its owner until the owner shares it. A report that used
+  the personal layer is not shared without asking.
 
 ## Anti-patterns
 

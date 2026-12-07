@@ -30,7 +30,9 @@ Hard (veto) and soft (warning) rules specific to this category, in the same form
 as in `../scorecard.md`.
 
 ## Category-specific sources
-List source ids from `../sources.yaml`. If a needed source is missing, use it with a full URL in the
+List source ids from `../sources.yaml`. Extra category sources can also come
+from the user's personal layer (`achat/sources/<category>`, see
+`../personal-layer.md`). If a needed source is missing, use it with a full URL in the
 report, and propose adding it to `sources.yaml` (with verification) at the end of the research.
 
 ## Useful questions for step 1

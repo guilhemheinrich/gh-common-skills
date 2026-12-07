@@ -4,7 +4,8 @@
 Washing machines, dryers, fridges, dishwashers, ovens, vacuum cleaners, power
 tools, small appliances, furniture, mattresses. Products expected to last years
 and to be repaired rather than replaced. Combine with `software-backed-devices.md`
-for connected models.
+for connected models. Robot vacuums have their own profile,
+`robot-vacuums.md`, to combine with this one.
 
 ## Extra criteria
 These are sub-scores inside D2, D3, D7 and D8 (see the sub-score rule in

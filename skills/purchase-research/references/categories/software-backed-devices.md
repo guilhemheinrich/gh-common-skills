@@ -4,7 +4,8 @@
 Phones, tablets, laptops, routers, smart-home devices, wearables, connected
 appliances, TVs with smart platforms, infotainment systems. A device whose value
 and safety depend on software the vendor must keep maintaining. Combine with
-`appliances-and-durables.md` for connected appliances.
+`appliances-and-durables.md` for connected appliances (robot vacuums:
+`robot-vacuums.md`).
 
 ## Extra criteria
 These are sub-scores inside D3, D7 and D8 (see the sub-score rule in
