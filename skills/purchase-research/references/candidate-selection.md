@@ -11,7 +11,9 @@ Goal: a shortlist that is not an echo of affiliate roundups.
 - Affiliate roundups may add candidates but never alone justify inclusion.
 - Never source candidates from ads, sponsored results or the first search page alone.
 - Paywalled index pages still list model names and "from" prices: use them to
-  seed candidates, and never infer the hidden scores.
+  seed candidates, and never infer the hidden scores. When the profile lists the
+  source under `subscriptions`, read it signed in as described in
+  `references/personal-layer.md` ("Access").
 - Off-list sources are allowed. Classify each one in the report with the same
   schema as `sources.yaml` (kind, independence, tier) and, at the end, propose
   adding it to `sources.yaml` (after verifying it).

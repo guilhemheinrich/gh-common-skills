@@ -106,8 +106,8 @@ distribution instead.
 
 ### Trustpilot reading checklist (shop-level: D4 and D5 only, never D6)
 
-Record, for each brand or seller page (read with a browser tool, see the
-`trustpilot` entry in `sources.yaml`): rating; review count; share of 1-star
+Record, for each brand or seller page (read by one of the access routes below,
+see the `trustpilot` entry in `sources.yaml`): rating; review count; share of 1-star
 and of 5-star reviews; claimed or unclaimed profile; invited or not; reviews in
 the last 12 months; recurring themes split into product, after-sales, delivery
 and refund; whether the company replies.
@@ -117,6 +117,42 @@ differ (say which one the page shows). If the histogram contradicts the
 headline rating (for example a majority of 1-star reviews with a 3.5 rating),
 flag it and say so. If brand and seller share a domain, fill both report rows
 from the same page and say so.
+
+Quick route for rating and count: run `scripts/jsonld_probe/probe.py --html` on a page the user saved from their own browser (see `scripts/jsonld_probe/README.md`); the histogram, claimed status and invitation data still have to be read from the page.
+
+Trustpilot access routes, in order of preference:
+1. Official public API, when the user has a key (the NAME of its environment
+   variable is in the profile, see `references/personal-layer.md`, "Access";
+   never write the value anywhere). Facts read on developers.trustpilot.com on
+   2026-12-07; the calls themselves are not tested (no key in this session).
+   - Base `https://api.trustpilot.com/v1`; the key goes in the header
+     `apikey: <key>` (the documentation advises against passing it as a query
+     parameter).
+   - `GET /v1/business-units/find?name=<domain>` (the domain as Trustpilot lists
+     it) returns the business unit: `id`, `displayName`, `country`, `status`,
+     `numberOfReviews` {`total`, `usedForTrustScoreCalculation`, `oneStar` to
+     `fiveStars`} and `score` {`trustScore`, `stars`}.
+     `GET /v1/business-units/{id}` returns the same by id.
+   - The star counts give the all-time histogram the checklist needs (share of
+     1-star and 5-star reviews).
+   - All-reviews endpoints and the Data Solutions API
+     (`datasolutions.trustpilot.com/v1`; latest reviews limited to 5, full set
+     with a `startDate`) exist, but their terms and availability depend on the
+     account: not verified here, not tested.
+2. Browser pane reading of `https://fr.trustpilot.com/review/{domain}` (see the
+   `trustpilot` entry in `sources.yaml`).
+3. Third-party paid APIs or MCP servers (for example the scrapereviews MCP
+   server, `https://github.com/scrapereviews/mcp-server`, which needs its own
+   API key and credits; Apify actors; DataForSEO Trustpilot data). Not tested.
+   These are third-party scrapers and may conflict with Trustpilot's terms. Use
+   one only if the user chose to enable it; label its data "via third-party
+   API (vendor name)" in the report.
+
+Data from the API: say so in the source cell ("Trustpilot API (official)", with
+the date) and keep the same fields. The documented response has no claimed,
+invited or last-12-months field and no 12-month histogram: those fields are `U`
+via the API (fill them from the page when it was also read, otherwise leave
+`U`), and the histogram is the all-time one.
 
 Cap rule (DEFAULT thresholds; the user can tune them, say so in the report),
 for a rating below 2.5 and a recurring specific after-sales or refund theme:
@@ -168,6 +204,13 @@ D5 is never scored from the registry alone: the registry gives existence and
 age, shop-level reviews (Trustpilot checklist in B) give after-sales and
 delivery behaviour. A large, well-established retailer can still have a poor
 after-sales record: apply the Trustpilot cap.
+
+Offer links: each offer carries the URL of the product page where its price
+was read (rules in `scorecard.md`, "Offers, ladder and verdict rules"). Here, the
+seller type decides the label: a marketplace third-party offer is shown as such,
+with the seller's own page as the route to its legal entity. An offer whose page
+was not opened is NOT-CHECKED ("price not re-read"), has no link, and cannot be the
+reference offer until it is re-read.
 
 Score D5 per OFFER with the T0-T4 scale. The same candidate can be T4 at the
 brand store and T1 at an unknown third-party seller: report both.

@@ -12,3 +12,8 @@
 
 ## Per-category threshold overrides
 <!-- Example: robot-vacuums: noise <= 56 dB = 3 (default 54). Overrides never lower the evidence floor. -->
+
+## Access
+<!-- Names and ids only. NEVER write a key, a password or a token here. Rules: references/personal-layer.md, "Access". -->
+- subscriptions (ids from sources.yaml; paywalled sources I am subscribed to): <!-- e.g. quechoisir, testachats, rtings -->
+- api_key_vars (NAMES of environment variables holding my API keys): <!-- e.g. TRUSTPILOT_API_KEY -->

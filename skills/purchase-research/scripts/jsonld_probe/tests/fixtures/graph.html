@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><title>Graph page</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "WebSite", "name": "Example Shop", "url": "https://shop.example.test"},
+    {"@type": "Organization", "name": "Example Shop", "url": "https://shop.example.test"},
+    {"@type": ["Product", "Vehicle"], "name": "Graph Widget", "sku": "GW-1",
+     "offers": [
+        {"@type": "Offer", "price": 49.5, "priceCurrency": "EUR", "availability": "OutOfStock"},
+        {"@type": "Offer", "price": 55, "priceCurrency": "EUR", "availability": "https://schema.org/PreOrder"}
+     ],
+     "aggregateRating": {"ratingValue": 4, "reviewCount": 12}}
+  ]
+}
+</script>
+<script type="application/ld+json">
+[{"@type": "BreadcrumbList", "itemListElement": []}]
+</script></head><body></body></html>

@@ -11,6 +11,7 @@ skills/<name>/
   SKILL.md          method only, short; frontmatter name + description
   references/       details loaded on demand (profiles, data, guides)
   templates/        output skeletons (templates/personal/ for private-layer notes)
+  scripts/          optional helper tools (purchase-research: scripts/jsonld_probe/, a polite JSON-LD extractor for ratings and offers)
 ```
 
 A skill may ship `references/personal-layer.md` plus `templates/personal/`

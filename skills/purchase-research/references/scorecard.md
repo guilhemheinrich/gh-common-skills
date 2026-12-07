@@ -220,12 +220,25 @@ set, refuse to give a total. Never hide a low score or a `U` inside a total.
 
 ## Offers, ladder and verdict rules
 
-- OFFER = (candidate, seller, dated price including tax and delivery, in stock).
-  D5 is per offer. Hard flags on the product or brand veto the CANDIDATE; hard
-  flags on the seller veto only that OFFER.
+- OFFER = (candidate, seller, dated price including tax and delivery, in stock,
+  URL of the product page). D5 is per offer. Hard flags on the product or brand
+  veto the CANDIDATE; hard flags on the seller veto only that OFFER.
+- Offer URL (the one place this rule lives): the exact product page where the
+  price was read.
+  - The page was actually opened on the stated date. Otherwise the offer is
+    NOT-CHECKED and is shown without a link, as "price not re-read".
+  - Canonical product page only: never a search-result or listing URL; strip
+    tracking and affiliate parameters (utm_*, gclid, fbclid, ref and similar).
+  - One link per (candidate, seller). A marketplace third-party offer is labelled
+    as such, never as the marketplace operator's own.
+  - No URL known: the offer is shown without a link and flagged "no link". Never
+    invent or reconstruct a URL.
 - Reference offer of a candidate = its cheapest eligible offer (no seller hard
-  flag, D5 >= 2). The price ladder uses reference offers. Cheaper ineligible
-  offers are noted separately ("cheaper at seller X, not recommended because ...").
+  flag, D5 >= 2). It is the "best price" link: every place that names the
+  candidate links to it. The price ladder uses reference offers.
+- List every other offer of the candidate too, each with its link, price, date,
+  seller type and, when ineligible, the reason: cheaper ineligible offers
+  ("cheaper at seller X, not recommended because ...") and dearer eligible ones.
 - Ladder verdict per step up:
   - justified: the step buys a gain on an essential criterion, or a useful gain
     whose value stated by the user (step 1) is at least the price delta;

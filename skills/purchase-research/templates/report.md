@@ -6,14 +6,18 @@ picks:            # YAML sub-keys, exact models; shape:
                   #   best_value: <exact model>
                   #   best_if_budget_allows: <exact model>
 prices:           # one YAML sub-key per pick, same names; shape:
-                  #   best_value: {amount: , currency: , retailer: , date: }
+                  #   best_value: {amount: , currency: , retailer: , date: , url: }
 status: open      # open | bought | abandoned
 revisit_after:
 ---
 <!-- Write the report in the user's language. Keep this structure and section order.
-     Label statements as [fact], [inference] or [assumption]. Every cell and ladder step cites source ids (S1, S2...). -->
+     Label statements as [fact], [inference] or [assumption]. Every cell and ladder step cites source ids (S1, S2...).
+     Offer links: every model name in the title, the verdict, the candidates table, the ladder and the scorecard header is a
+     Markdown link to that model's reference offer (its best price), written [Model](URL). The Offers section lists ALL offers.
+     Link rules (page opened on the stated date, canonical product page, no tracking parameters, no URL = no link) are in
+     references/scorecard.md, "Offers, ladder and verdict rules". An offer without URL is written without link, as "no link". -->
 
-# <Title: the finding, e.g. "Model B is the best value; Model C's +120 EUR buys nothing you need">
+# <Title: the finding, e.g. "[Model B](URL) is the best value; [Model C](URL)'s +120 EUR buys nothing you need">
 
 Change of need or budget (if any; what changed, when, which steps were re-run):
 
@@ -29,7 +33,7 @@ Change of need or budget (if any; what changed, when, which steps were re-run):
 - Category criteria used (sub-scores in D2-D8):
 
 ## Candidates (why included)
-| Candidate (exact model) | Why in the set | Named by (source ids) |
+| Candidate (exact model, linked to its reference offer) | Why in the set | Named by (source ids) |
 |---|---|---|
 
 Considered but excluded (reason):
@@ -39,18 +43,25 @@ Considered but excluded (reason):
 
 ## Offers (candidate x seller)
 Price = amount, currency, tax included or not, delivery, retailer, date, in stock.
+One block per candidate (exact model; model match: exact / sibling). List ALL offers found, the reference offer first
+and marked, then the other eligible offers, then the ineligible ones with the reason. Line format:
+`Seller (own / marketplace third party) - price (currency, tax, delivery) - date - in stock - D5 - [link](URL)`.
+A third-party marketplace offer says so. No URL: write "no link" instead of the link.
 
-| Candidate | Model match (exact / sibling) | Seller | Seller type (own / marketplace third party) | Price (amount, currency, tax, delivery) | Date | In stock | D5 | Eligible (reference offer?) |
-|---|---|---|---|---|---|---|---|---|
+### <Candidate A> (model match: exact / sibling)
+- **Reference offer (best price)**: [Seller (own)](URL) - price - date - in stock - D5 - eligible
+- [Seller 2 (marketplace third party)](URL) - price - date - in stock - D5 - eligible
+- Seller 3 (marketplace third party) - price - date - no link - not eligible because ...
+
+### <Candidate B> (model match: exact / sibling)
+- **Reference offer (best price)**: [Seller (own)](URL) - price - date - in stock - D5 - eligible
 
 Price spread across sellers for the same exact model (min / median / max):
 
 Price history: NOT-CHECKED, or the source and what it shows:
 
-Cheaper offers not recommended ("cheaper at seller X, not recommended because ..."):
-
 ## Price ladder
-| Step | From -> To (reference offers) | Delta price | What the delta buys (evidence, source ids) | Matters for you? (essential / useful / irrelevant) | Verdict (justified / partly justified / not justified / not demonstrated) |
+| Step | From -> To (reference offers; each model linked to its reference offer) | Delta price | What the delta buys (evidence, source ids) | Matters for you? (essential / useful / irrelevant) | Verdict (justified / partly justified / not justified / not demonstrated) |
 |---|---|---|---|---|---|
 
 Same product, different price (rebadges, variants, list-price games; a spread above 1.5x is a soft flag):
@@ -60,7 +71,7 @@ Seller effect (D5 is excluded from dominance: which result would change with oth
 Sensitivity line (which result flips if one dimension is dropped):
 
 ## Scorecard
-| Dimension | A | B | C |
+| Dimension | [A](reference offer URL) | [B](reference offer URL) | [C](reference offer URL) |
 |---|---|---|---|
 | D1 Fit (PASS / FAIL / UNVERIFIED) | | | |
 | D2 Measured performance | | | |
@@ -107,8 +118,13 @@ Evidence coverage: how many scores are `U`, and why (inaccessible versus not exi
 "Red flags: none" only if every veto check is VERIFIED; otherwise "none found among checks done; not checked: ...".
 
 ## Verdict and confidence
-- Best value:
-- Best if budget allows:
+Each model named below is a link to its reference offer. Under each recommended pick, add a "Where to buy" mini list:
+the reference offer first, then the other eligible offers, each `[Seller (own / marketplace)](URL) - price - date`.
+
+- Best value: [Model](URL)
+  - Where to buy: [Seller (own)](URL) - price - date; [Seller 2](URL) - price - date
+- Best if budget allows: [Model](URL)
+  - Where to buy:
 - Conditional (UNVERIFIED, confirm before buying):
 - Avoid:
 - Overall confidence (high / medium / low) and why:

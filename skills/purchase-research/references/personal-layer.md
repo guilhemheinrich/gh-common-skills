@@ -65,3 +65,29 @@ the front-matter block, so a saved report is a valid `recherches/` note.
   `profil` silently: show the proposed diff and ask.
 - Privacy: nothing from the personal layer is committed to the shared
   repository; the repository ships templates only.
+- Note format and saving through the Joplin tools or a plain file:
+  `references/representation-markdown.md`.
+
+## Access (paywalled sources and API keys)
+
+The `profil` carries an "access" block (template in `templates/personal/profil.md`):
+- `subscriptions`: the ids (from `sources.yaml`) of paywalled sources the user
+  subscribes to, for example `quechoisir`, `testachats`, `rtings`.
+- `api_key_vars`: the NAMES of environment variables that hold API keys, for
+  example `TRUSTPILOT_API_KEY`. NAMES only, NEVER values. Keys live in an
+  unversioned file or in the OS environment: never in the repository, never in
+  a note, never pasted into chat. A key variable that is not set means the
+  source is simply unavailable (degraded mode).
+
+Rule for a source whose `status` is `paywalled` when the profile lists it under
+`subscriptions`: use the browser pane in which the user is already signed in.
+- The user signs in themselves. The agent never types, stores or asks for
+  credentials, and never bypasses a login, a paywall or a bot check.
+- Read only what the signed-in page shows; record the source as read through
+  the user's subscription, with the date.
+- No signed-in session (or no browser pane): degraded mode (`SKILL.md`): ask the
+  user to open the pages, or to paste the text.
+- A source not listed under `subscriptions` stays on the free summary only.
+
+Whether a given source can actually be read this way (layout, anti-bot) is
+not tested: record what happened, never infer hidden scores.

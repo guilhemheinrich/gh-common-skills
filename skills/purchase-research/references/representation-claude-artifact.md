@@ -5,7 +5,9 @@ at a claude.ai link, private to the owner until they choose to share it.
 
 ## When to use
 
-Step 9 of the skill, optional. The chat summary stays the primary output: never
+Optional representation listed under "Representations" in `SKILL.md` (step 9).
+It carries the same content as `templates/report.md`, the same offer links and
+the same `U` for unknowns. The chat summary stays the primary output: never
 replace it with the page, and never delay it for the page. Build the page only
 after the research and the verdict are final, from the finished report, and only
 when the artifacts tools are available in the session.
@@ -48,9 +50,9 @@ of the user's language, or escape them.
 |---|---|
 | `meta` | `title` (the finding), `date`, `language`, `category`, `country`, `horizon`, `budget {min, max, ceiling, tolerance, currency}`, `change_notice` (string or null), `gates[]` (D1 must-haves), `assumptions[]`, `confidence {level: high\|medium\|low, reasons[], coverage_line}` |
 | `verdicts` | `best_value` and `best_if_budget_allows`: `{candidate, reason, same_as_best_value?}`; `avoid[]`: `{candidate or label + offer, reason}`; `conditional[]`: `{candidate, reason, confirm}`; `what_would_change[]`: strings |
-| `candidates[]` | `id`, `name`, `short?`, `brand`, `model_match` (`exact\|sibling`), `status` (`ranked\|dominated\|conditional\|excluded\|ineligible`), `d1 {state: PASS\|FAIL\|UNVERIFIED, note, sources[]}`, `scores {D2..D8}`, `offer`, `other_offers[]?`, `brand_trust`, `seller_trust`, `note` |
+| `candidates[]` | `id`, `name`, `short?`, `brand`, `model_match` (`exact\|sibling`), `status` (`ranked\|dominated\|conditional\|excluded\|ineligible`), `d1 {state: PASS\|FAIL\|UNVERIFIED, note, sources[]}`, `scores {D2..D8}`, `offers[]`, `brand_trust`, `seller_trust`, `note` |
 | `scores.Dn` | `score` (0-4 or `"U"`), `unrounded?`, `n?`, `confidence?`, `sources[]`, `note?`, `partial?` (for example `"67,8 EUR/yr, purchase only"` while the score stays `U`), `subscores?[{label, text, score?, sources[]}]` |
-| `offer` | `seller`, `seller_type` (`brand_store\|retailer\|marketplace`), `price`, `currency`, `tax_delivery`, `date`, `in_stock`, `url?`, `reference?` (false when above the ceiling or not eligible), `note?` |
+| `offers[]` (all offers of a candidate) | `seller`, `seller_type` (`brand_store\|retailer\|marketplace`), `price`, `currency`, `tax_delivery`, `date`, `in_stock`, `url` (product page where the price was read; `null` shows "no link"; rules in `scorecard.md`, never invented), `eligible` (`true\|false\|null`), `ineligible_reason`, `is_reference` (the cheapest eligible offer, the "best price"), `note?`, `sources?[]`. The page derives the reference offer from `is_reference`, then the first eligible offer, then the first offer. `verdicts.avoid[].offer` may carry its own `url` |
 | `ladder` | `steps[{from, to, delta, buys[{kind: gain\|loss\|claimed, text, sources[]}], matters: essential\|useful\|irrelevant, verdict: justified\|partly\|not_justified\|not_demonstrated, note}]`, `dominated[{candidate, by, reason, low_confidence}]`, `conditional_note`, `sensitivity_line`, `notes[]`, `unmeasured[{name, price, claim, sources[]}]` |
 | `offers_spread` | `scope`, `min`, `median` (null shows `U`), `max`, `currency`, `history_check` |
 | `excluded[]` | `{name, reason, sources[]}`: considered but excluded |
@@ -70,9 +72,9 @@ the rail, faded, with the dominator named, and are not rungs.
 |---|---|---|
 | Header, notice, need and assumptions | title, change notice, Need and assumptions | `meta` |
 | Verdict strip | Verdict and confidence | `verdicts`, `meta.confidence` |
-| Price ladder, step cards | Price ladder | `ladder`, `candidates[].offer` |
+| Price ladder, step cards | Price ladder | `ladder`, `candidates[].offers` |
 | Scorecard heat grid, cell detail | Scorecard (and D2/D3 sub-scores) | `candidates[].d1`, `candidates[].scores` |
-| Offers table, spread line, excluded list | Offers, Candidates (excluded) | `candidates[].offer`, `other_offers`, `offers_spread`, `excluded` |
+| Offers table, spread line, excluded list | Offers, Candidates (excluded) | `candidates[].offers`, `offers_spread`, `excluded` |
 | Trust, review integrity | Trust: brand, Trust: seller, Review integrity | `trust` |
 | Red flags | Red flags (with check states) | `flags` |
 | Candidate cards | Candidates | `candidates[]` |
@@ -107,6 +109,7 @@ the rail, faded, with the dominator named, and are not rungs.
 - All text from `REPORT` goes through DOM text nodes (`el()` helper, never `innerHTML`); URLs pass `safeUrl()` (http/https only).
 - Headings in order (one h1, h2 per section, h3 inside), semantic tables with `scope`, visible focus states, `text-wrap: balance` on headings, tabular numerals, `prefers-reduced-motion` respected.
 - Avoid the generic looks: no cream and serif and terracotta, no near-black and acid green, no purple-blue gradient hero, no emoji as markers, not everything centred, not the same rounded card everywhere.
+- Wherever a model is named (verdict card, ladder node, scorecard column, step card, candidate card) the page shows a "Best price" link to the reference offer and an "Offers" disclosure that lists ALL offers in place (reference first and highlighted, ineligible ones faded with their reason). It is a plain `details` element: keyboard operable, closed by a second click or Escape, and the Offers table section still lists every offer, so the disclosure is never the only way to see them.
 - Tokens (named colours, fonts, one-line layout comment) stay at the top of `<style>`.
 
 ## One check before publishing

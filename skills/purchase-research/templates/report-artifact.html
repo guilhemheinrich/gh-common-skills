@@ -253,6 +253,37 @@ table.grid th .sub{display:block;font:400 .74rem var(--f-mono);color:var(--ink-3
 .spread{margin-top:10px;padding:10px 14px;border:1px solid var(--rule);background:var(--surface);font-size:.9rem}
 tr.alt td{color:var(--ink-2);background:var(--paper);font-size:.86rem}
 tr.alt td:first-child{padding-left:22px}
+tr.inel td{color:var(--ink-3)}
+/* best-price link and per-model Offers disclosure (same component everywhere a model is named) */
+.oblk{margin:4px 0 6px;font-size:.86rem;min-width:0}
+.oblk .on{display:block;font:600 .95rem var(--f-display)}
+.bp{display:inline-block;font-weight:600;color:var(--accent);overflow-wrap:anywhere}
+.bp.bp-nolink{color:var(--ink-2);font-weight:500}
+details.offers-pop{margin-top:4px}
+details.offers-pop>summary,.offers-btn{cursor:pointer;display:inline-block;padding:3px 10px;border:1px solid var(--accent);color:var(--accent);background:var(--surface);font:600 .8rem/1.4 var(--f-body);list-style:none}
+details.offers-pop>summary::-webkit-details-marker{display:none}
+details.offers-pop>summary::after,.offers-btn::after{content:" +"}
+details.offers-pop[open]>summary::after,.offers-btn[aria-expanded="true"]::after{content:" \2212"}
+details.offers-pop[open]>summary,.offers-btn[aria-expanded="true"]{background:var(--accent-bg)}
+.offer-list{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
+.oi{border:1px solid var(--rule);border-left:5px solid var(--rule);background:var(--surface);padding:6px 8px;font-size:.84rem;min-width:0;color:var(--ink)}
+.oi.ref{border-left-color:var(--good);background:var(--good-bg)}
+.oi.inel{border-style:dashed;background:var(--paper);color:var(--ink-3)}
+.oi .oi-main b{margin-right:6px}
+.oi .oi-meta,.oi .oi-elig{margin-top:2px;overflow-wrap:anywhere}
+.oi .oi-link{margin-top:4px;font-weight:600}
+.rail-offers{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px;list-style:none;padding:0}
+.rail-offers li{border-top:1px solid var(--rule);padding-top:4px;min-width:0}
+.t-node .oblk{padding:0 0 6px}
+.step-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 18px;margin:0 0 8px}
+.candwrap{display:block}
+.candwrap>.oblk{padding:0 2px}
+.odock{margin-top:12px}
+table.grid thead th{white-space:normal;min-width:150px}
+table.grid .gth{margin-top:4px;font-weight:400;font-size:.78rem;text-align:left}
+svg.rail a{cursor:pointer}
+svg.rail a text{fill:var(--accent);font-size:12px;font-weight:600;text-decoration:underline}
+svg.rail text.nolink{fill:var(--ink-3);font-size:12px}
 
 /* trust */
 .cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -306,7 +337,7 @@ footer.foot{margin-top:44px;padding-top:14px;border-top:3px solid var(--ink);fon
 footer.foot p{max-width:80ch}
 
 @media (max-width:859px){
-  .rail-wrap{display:none}
+  .rail-wrap,.rail-offers{display:none}
   .timeline{display:block}
 }
 @media (max-width:760px){
@@ -343,15 +374,19 @@ footer.foot p{max-width:80ch}
          confidence {level: high|medium|low, reasons[], coverage_line}}
    verdicts {best_value, best_if_budget_allows, avoid[], conditional[], what_would_change[]}
          single verdicts: {candidate, reason, same_as_best_value?}
-         list items: {candidate | label + offer {price,currency,seller,date}, reason, confirm?}
+         list items: {candidate | label + offer {price,currency,seller,date,url?}, reason, confirm?}
    candidates[] {id, name, short?, brand, model_match: exact|sibling,
          status: ranked|dominated|conditional|excluded|ineligible,
          d1 {state: PASS|FAIL|UNVERIFIED, note, sources[]},
          scores {D2..D8: {score: 0-4|"U", unrounded?, n?, confidence?, sources[], note?, partial?,
                           subscores?[{label, text, score?, sources[]}]}},
-         offer {seller, seller_type: brand_store|retailer|marketplace, price, currency, tax_delivery,
-                date, in_stock, url?, reference?: bool, note?},
-         other_offers?[{seller, seller_type, price, currency, note, sources[]}],
+         offers[] ALL offers found for this model, one per seller (the reference offer = cheapest eligible one = the
+                "best price" link; the page derives it, falls back to the first eligible, then the first):
+                {seller, seller_type: brand_store|retailer|marketplace, price, currency, tax_delivery, date,
+                 in_stock, url, eligible: true|false|null, ineligible_reason, is_reference: bool, note?, sources?[]}
+                url = the exact product page where the price was read on `date`, http/https only, no search-result
+                URL, no tracking parameters; null (or absent) when the page was not opened or no URL is known: the
+                offer is then shown without link ("no link"). Never invent a URL. eligible null = not assessed (U).
          brand_trust {level, provisional?, note}, seller_trust {level, provisional?, note},
          flags[] (strings, optional), note}
    ladder {steps[{from, to, delta, buys[{kind: gain|loss|claimed, text, sources[]}],
@@ -423,7 +458,7 @@ const REPORT = {
       { candidate: "l50", reason: "Lavelab 7/10, câble et déjection emportés (S7)." },
       { candidate: "t90", reason: "Dominé par le T80S, navigation mauvaise (S4)." },
       { candidate: "aqua10", reason: "Au-dessus du plafond de 600 EUR et dominé par le L50 (S8)." },
-      { label: "Dreame L40 Ultra AE chez un vendeur tiers de la place de marché Boulanger", offer: { price: 927.26, currency: "EUR", seller: "Electro Network (place de marché Boulanger)", date: "2026-12-06" }, reason: "Même modèle à 2,7 fois le prix d'Electro Dépôt ; vendeur non identifiable (S21, S24)." }
+      { label: "Dreame L40 Ultra AE chez un vendeur tiers de la place de marché Boulanger", offer: { price: 927.26, currency: "EUR", seller: "Electro Network (place de marché Boulanger)", date: "2026-12-06", url: "https://www.boulanger.com/ref/1228352" }, reason: "Même modèle à 2,7 fois le prix d'Electro Dépôt ; vendeur non identifiable (S21, S24)." }
     ],
     conditional: [
       { candidate: "t80s", reason: "10 EUR sous le L40 AE, mais LiDAR non confirmé et réservoir d'eau sale plus petit (2,2 L, S14) : entretien plus fréquent, bruit 55 dB.", confirm: "À confirmer : un vrai LiDAR et pas un « Mini-ToF », par un test indépendant." },
@@ -459,8 +494,10 @@ const REPORT = {
         D7: { score: "U", sources: [], partial: "67,8 EUR/an, achat seul sur 5 ans" },
         D8: { score: "U", sources: [] }
       },
-      offer: { seller: "Boutique Ecovacs France", seller_type: "brand_store", price: 339, currency: "EUR", tax_delivery: "TTC ; livraison U (non indiquée sur la page)", date: "2026-12-06", in_stock: "Oui (balise InStock)", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner/deebot-t80s-omni", reference: true },
-      other_offers: [{ seller: "Electro Network (place de marché Boulanger)", seller_type: "marketplace", price: 420.99, currency: "EUR", note: "Même produit, vendeur non identifiable", sources: ["S22"] }],
+      offers: [
+        { seller: "Boutique Ecovacs France", seller_type: "brand_store", price: 339, currency: "EUR", tax_delivery: "TTC ; livraison U (non indiquée sur la page)", date: "2026-12-06", in_stock: "Oui (balise InStock)", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner/deebot-t80s-omni", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S14"] },
+        { seller: "Electro Network (place de marché Boulanger)", seller_type: "marketplace", price: 420.99, currency: "EUR", tax_delivery: null, date: "2026-12-06", in_stock: null, url: null, eligible: false, ineligible_reason: "vendeur non identifiable, D5 = U", is_reference: false, note: "Même produit ; prix lu sur la liste Boulanger (S22), pas de page produit relue : sans lien.", sources: ["S22"] }
+      ],
       brand_trust: { level: "T2", note: "Filiale française Ecovacs France SARL (2017) ; plafonné à T2 par Trustpilot (1,3 ; 1 893 avis ; après-vente) (S19b, S25)." },
       seller_trust: { level: "T2", note: "Boutique Ecovacs France : même profil Trustpilot que la marque ; CGV non lues." },
       note: "Réservoir d'eau sale de 2,2 L (S14) : environ 3 à 5 jours d'autonomie à 3 lavages par semaine [hypothèse de consommation, non sourcée]."
@@ -483,10 +520,10 @@ const REPORT = {
         D7: { score: "U", sources: [], partial: "69,8 EUR/an, achat seul sur 5 ans" },
         D8: { score: "U", sources: [] }
       },
-      offer: { seller: "Electro Dépôt", seller_type: "retailer", price: 349, currency: "EUR", tax_delivery: "TTC ; livraison gratuite dès 49,90 EUR (bandeau du site)", date: "2026-12-06", in_stock: "U (page dynamique)", url: "https://www.electrodepot.fr/aspirateur-robot-dreame-l40-ultra-ae.html", reference: true },
-      other_offers: [
-        { seller: "Electro Network (place de marché Boulanger)", seller_type: "marketplace", price: 927.26, currency: "EUR", note: "2,7 fois le prix d'Electro Dépôt pour le même modèle ; vendeur non identifiable, D5 = U, non éligible", sources: ["S21"] },
-        { seller: "Lien Amazon affiché par Lavelab", seller_type: "marketplace", price: 549, currency: "EUR", note: "Prix affiché le jour de la lecture", sources: ["S10", "S1"] }
+      offers: [
+        { seller: "Electro Dépôt", seller_type: "retailer", price: 349, currency: "EUR", tax_delivery: "TTC ; livraison gratuite dès 49,90 EUR (bandeau du site)", date: "2026-12-06", in_stock: "U (page dynamique)", url: "https://www.electrodepot.fr/aspirateur-robot-dreame-l40-ultra-ae.html", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S11"] },
+        { seller: "Lien Amazon affiché par Lavelab", seller_type: "marketplace", price: 549, currency: "EUR", tax_delivery: null, date: "2026-12-06", in_stock: null, url: null, eligible: null, ineligible_reason: null, is_reference: false, note: "Prix affiché par Lavelab le jour de la lecture ; page Amazon non ouverte : sans lien.", sources: ["S10", "S1"] },
+        { seller: "Electro Network (place de marché Boulanger)", seller_type: "marketplace", price: 927.26, currency: "EUR", tax_delivery: null, date: "2026-12-06", in_stock: null, url: "https://www.boulanger.com/ref/1228352", eligible: false, ineligible_reason: "vendeur non identifiable, D5 = U ; 2,7 fois le prix d'Electro Dépôt pour le même modèle", is_reference: false, sources: ["S21"] }
       ],
       brand_trust: { level: "T2", provisional: true, note: "Dreame : plafonné à T2 par Trustpilot (1,6 ; après-vente et remboursement) ; âge légal de l'entité NOT-CHECKED (la date SIRENE n'est pas la création)." },
       seller_trust: { level: "T2", note: "Electro Dépôt : entité créée en 2000 (T4 d'âge) plafonnée à T2 par Trustpilot (1,5 ; 4 987 avis ; après-vente)." },
@@ -510,7 +547,9 @@ const REPORT = {
         D7: { score: "U", sources: [], partial: "107,8 EUR/an, achat seul sur 5 ans" },
         D8: { score: "U", sources: [] }
       },
-      offer: { seller: "Boulanger (vendu et expédié par Boulanger)", seller_type: "retailer", price: 539, currency: "EUR", tax_delivery: "TTC (prix barré 899 EUR) ; livraison offerte ; retours prolongés jusqu'au 2027-01-31", date: "2026-12-06", in_stock: "Oui (bouton panier)", url: "https://www.boulanger.com/ref/1228800", reference: true },
+      offers: [
+        { seller: "Boulanger (vendu et expédié par Boulanger)", seller_type: "retailer", price: 539, currency: "EUR", tax_delivery: "TTC (prix barré 899 EUR) ; livraison offerte ; retours prolongés jusqu'au 2027-01-31", date: "2026-12-06", in_stock: "Oui (bouton panier)", url: "https://www.boulanger.com/ref/1228800", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S17"] }
+      ],
       brand_trust: { level: "T2", provisional: true, note: "Narwal : 60 avis Trustpilot, règle de plafonnement non applicable ; T2 retenu pour signaux minces ou mitigés." },
       seller_trust: { level: "T3", note: "Boulanger SA créée en 1988 ; plafonné à T3 (historique de rappels non vérifié)." },
       note: "Seul candidat testé par deux sources, aux avis opposés sur la navigation (Notebookcheck « très bonne », Lavelab « cartographie imprécise »). Lavelab 6/10 (S5, S6). Réservoir d'eau sale 4,7 L (S17)."
@@ -533,7 +572,9 @@ const REPORT = {
         D7: { score: "U", sources: [], partial: "119,8 EUR/an, achat seul sur 5 ans" },
         D8: { score: "U", sources: [] }
       },
-      offer: { seller: "Boulanger (direct)", seller_type: "retailer", price: 599, currency: "EUR", tax_delivery: "TTC (prix barré 1 499 EUR) ; livraison offerte", date: "2026-12-06", in_stock: "Oui", url: "https://www.boulanger.com/ref/1238294", reference: true },
+      offers: [
+        { seller: "Boulanger (direct)", seller_type: "retailer", price: 599, currency: "EUR", tax_delivery: "TTC (prix barré 1 499 EUR) ; livraison offerte", date: "2026-12-06", in_stock: "Oui", url: "https://www.boulanger.com/ref/1238294", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S18"] }
+      ],
       brand_trust: { level: "T2", provisional: true, note: "Dreame : mêmes réserves que le L40 AE." },
       seller_trust: { level: "T3", note: "Boulanger SA créée en 1988 ; plafonné à T3." },
       note: "Lavelab 7/10 (S7). Puissance annoncée 28 000 Pa pour un sol dur à 74 % : la puissance affichée ne suit pas les mesures."
@@ -556,7 +597,9 @@ const REPORT = {
         D7: { score: "U", sources: [], partial: "119,8 EUR/an, achat seul sur 5 ans" },
         D8: { score: "U", sources: [] }
       },
-      offer: { seller: "Boutique Ecovacs France", seller_type: "brand_store", price: 599, currency: "EUR", tax_delivery: "TTC ; livraison U", date: "2026-12-06", in_stock: "Oui (InStock)", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner/deebot-t90-pro-omni-white", reference: true },
+      offers: [
+        { seller: "Boutique Ecovacs France", seller_type: "brand_store", price: 599, currency: "EUR", tax_delivery: "TTC ; livraison U", date: "2026-12-06", in_stock: "Oui (InStock)", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner/deebot-t90-pro-omni-white", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S15"] }
+      ],
       brand_trust: { level: "T2", note: "Même profil de marque qu'Ecovacs T80S (S19b, S25)." },
       seller_trust: { level: "T2", note: "Boutique Ecovacs France." },
       note: "Dominé par le T80S Omni (339 EUR) : D2, D4, D5 égaux, 260 EUR de plus. Lavelab 8/10 (S4)."
@@ -579,7 +622,9 @@ const REPORT = {
         D7: { score: "U", sources: [], partial: "129,8 EUR/an, achat seul sur 5 ans" },
         D8: { score: "U", sources: [] }
       },
-      offer: { seller: "Boulanger (direct)", seller_type: "retailer", price: 649, currency: "EUR", tax_delivery: "TTC (prix barré 749 EUR) ; livraison offerte", date: "2026-12-06", in_stock: "Oui", url: "https://www.boulanger.com/ref/1228329", reference: false, note: "Au-dessus du plafond de 600 EUR (sous la tolérance de 660 EUR) : jamais recommandable." },
+      offers: [
+        { seller: "Boulanger (direct)", seller_type: "retailer", price: 649, currency: "EUR", tax_delivery: "TTC (prix barré 749 EUR) ; livraison offerte", date: "2026-12-06", in_stock: "Oui", url: "https://www.boulanger.com/ref/1228329", eligible: true, ineligible_reason: null, is_reference: false, note: "Au-dessus du plafond de 600 EUR (sous la tolérance de 660 EUR) : jamais recommandable.", sources: ["S19"] }
+      ],
       brand_trust: { level: "T2", provisional: true, note: "Dreame : mêmes réserves que le L40 AE." },
       seller_trust: { level: "T3", note: "Boulanger SA créée en 1988 ; plafonné à T3." },
       note: "Dominé par le L50 Ultra AE (599 EUR) : D2, D4, D5 égaux, 50 EUR de plus. Test aux modes différents des autres. Lavelab 8/10 (S8)."
@@ -859,7 +904,10 @@ const LABELS = {
   d1: { PASS: "PASS", FAIL: "FAIL", UNVERIFIED: "UNVERIFIED" },
   offers: {
     cand: "Candidat", seller: "Vendeur", type: "Type de vendeur", match: "Correspondance du test", price: "Prix", taxDelivery: "Taxes et livraison",
-    date: "Date", stock: "En stock", ref: "Offre de référence", yes: "Oui", no: "Non", otherPrefix: "même produit, autre prix",
+    date: "Date", stock: "En stock", ref: "Éligibilité", yes: "Oui", no: "Non", link: "Lien",
+    best: "Meilleur prix", thisOffer: "Cette offre", noLink: "sans lien", button: "Offres", listTitle: "Toutes les offres pour",
+    eligible: "Éligible", notEligible: "Non éligible", openPage: "Ouvrir la page", refShort: "référence", at: "chez",
+    allLead: "Toutes les offres trouvées, par candidat : l'offre de référence (la moins chère éligible) d'abord, les offres non éligibles en dernier avec leur raison. Un lien ouvre la page produit où le prix a été lu à la date indiquée.",
     spread: "Écart de prix entre vendeurs", min: "min", median: "médiane", max: "max", history: "Historique de prix", caption: "Offres par candidat et vendeur",
     excludedTitle: "Considérés et écartés", reason: "Raison"
   },
@@ -881,7 +929,7 @@ const LABELS = {
   },
   check: { "VERIFIED-PRESENT": "VERIFIED-PRESENT", "VERIFIED-ABSENT": "VERIFIED-ABSENT", "NOT-CHECKED": "NOT-CHECKED" },
   candidates: {
-    d1: "D1", offer: "Offre", scores: "Notes", trust: "Confiance", flags: "Alertes", other: "Autres offres du même produit", brandTrust: "Marque", sellerTrust: "Vendeur",
+    d1: "D1", offer: "Offre", scores: "Notes", trust: "Confiance", flags: "Alertes", brandTrust: "Marque", sellerTrust: "Vendeur",
     note: "Remarque", noFlags: "Aucune alerte relevée.", ref: "Offre de référence"
   },
   pages: { lead: "Pages qui n'ont pas pu être lues, avec ce qu'il faut y lire (une seule demande groupée)." },
@@ -907,6 +955,13 @@ const LABELS = {
   var C = {}, S = {};
   R.candidates.forEach(function (c) { C[c.id] = c; });
   (R.sources || []).forEach(function (s) { S[s.id] = s; });
+  /* offers: c.offers[] is the full list; c.offer is derived = the reference offer ("best price") */
+  function byPrice(a, b) { return a.price - b.price; }
+  R.candidates.forEach(function (c) {
+    c.offers = Array.isArray(c.offers) ? c.offers : [];
+    c.offer = c.offers.filter(function (o) { return o.is_reference; })[0]
+      || c.offers.filter(function (o) { return o.eligible === true; }).sort(byPrice)[0] || c.offers[0] || null;
+  });
 
   /* ---- helpers: DOM only, text always through text nodes (no innerHTML) ---- */
   function T(path) {
@@ -998,6 +1053,57 @@ const LABELS = {
     if (!o) return null;
     return [money(o.price, o.currency), o.seller, o.date].filter(Boolean).join(" · ");
   }
+  /* ---- offers: best-price link + Offers disclosure, reused wherever a model is named ---- */
+  function sortedOffers(c) {
+    var rank = function (o) { return o.is_reference ? 0 : o.eligible === true ? 1 : o.eligible == null ? 2 : 3; };
+    return c.offers.slice().sort(function (a, b) { return rank(a) - rank(b) || a.price - b.price; });
+  }
+  function bestLink(c, o, key) {
+    o = o || c.offer; if (!o) return null;
+    var txt = T(key || "offers.best") + " : " + money(o.price, o.currency) + " " + T("at") + " " + o.seller + (o.date ? " (" + o.date + ")" : "");
+    var u = o.url && safeUrl(o.url);
+    if (!u) return el("span", { "class": "bp bp-nolink" }, txt, " ", chip("unk", T("offers.noLink")));
+    return el("a", { "class": "bp", href: u, rel: "noopener noreferrer", title: T("offers.openPage") }, txt + " ↗");
+  }
+  function offerItem(o, cur) {
+    var u = o.url && safeUrl(o.url);
+    var elig = o.eligible === true ? chip("good", T("offers.eligible")) : o.eligible === false ? chip("warn", T("offers.notEligible")) : chip("unk", U);
+    var meta = [T("sellerTypes." + o.seller_type), o.date, T("offers.stock") + " : " + (o.in_stock || U)].filter(Boolean).join(" · ");
+    return el("li", { "class": "oi" + (o.is_reference ? " ref" : "") + (o.eligible === false ? " inel" : "") },
+      el("div", { "class": "oi-main" }, el("b", { "class": "num" }, money(o.price, o.currency || cur)), o.seller, " ", o.is_reference ? chip("accent", T("offers.refShort")) : null),
+      el("div", { "class": "oi-meta" }, meta, o.tax_delivery ? " · " + o.tax_delivery : ""),
+      el("div", { "class": "oi-elig" }, elig, " ", o.eligible === false && o.ineligible_reason ? rich(o.ineligible_reason) : null, o.note ? [" ", rich(o.note)] : null, o.sources && o.sources.length ? [" ", sids(o.sources)] : null),
+      el("div", { "class": "oi-link" }, u ? el("a", { href: u, rel: "noopener noreferrer" }, T("offers.openPage") + " ↗") : chip("unk", T("offers.noLink"))));
+  }
+  function offerList(c) {
+    return el("ul", { "class": "offer-list", "aria-label": T("offers.listTitle") + " " + cName(c) }, sortedOffers(c).map(function (o) { return offerItem(o, (M.budget || {}).currency || "EUR"); }));
+  }
+  var popups = [], closeHooks = [];
+  function offersPop(c) {
+    if (!c.offers.length) return null;
+    var d = el("details", { "class": "offers-pop" }, el("summary", null, T("offers.button") + " (" + c.offers.length + ")"), offerList(c));
+    d.addEventListener("toggle", function () {
+      if (!d.open) return;
+      popups.forEach(function (x) { if (x !== d) x.removeAttribute("open"); });
+      closeHooks.forEach(function (f) { f(); });
+    });
+    popups.push(d);
+    return d;
+  }
+  function offerBlock(c, withName) {
+    if (!c || !c.offer) return null;
+    return el("div", { "class": "oblk" }, withName ? el("b", { "class": "on" }, cShort(c)) : null, bestLink(c), offersPop(c));
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    popups.forEach(function (d) {
+      if (!d.open) return;
+      var back = d.contains(document.activeElement);
+      d.removeAttribute("open");
+      if (back) d.querySelector("summary").focus();
+    });
+    closeHooks.forEach(function (f) { f(true); });
+  });
   function sec(id, titleKey) {
     var h = el("h2", null, T("sections." + titleKey));
     var s = el("section", { "class": "sec", id: "sec-" + id, "aria-labelledby": "h-" + id });
@@ -1047,8 +1153,9 @@ const LABELS = {
   /* ---- verdict strip ---- */
   function vItem(v, extraConfirm) {
     var c = v.candidate ? C[v.candidate] : null, o = v.offer || (c && c.offer);
+    var link = v.offer ? el("div", { "class": "oblk" }, bestLink(c || { offer: o }, o, "offers.thisOffer")) : (c ? offerBlock(c) : null);
     return el("div", { "class": "vi" }, el("b", null, v.label || cName(c)),
-      o ? el("div", { "class": "offer num" }, offerLine(o)) : null,
+      link,
       v.same_as_best_value ? el("div", { "class": "offer" }, T("sameAsBest")) : null,
       el("p", null, rich(v.reason)), v.confirm ? el("div", { "class": "confirm" }, rich(v.confirm)) : null);
   }
@@ -1134,10 +1241,13 @@ const LABELS = {
       var x = X(c.offer.price), above = i % 2 === 0, cond = c.status === "conditional";
       var g = sv("g", { "class": "node" + (cond ? " cond" : "") + (isBest(c) ? " best" : ""), tabindex: 0, role: "link", "aria-label": cName(c) + ", " + money(c.offer.price, c.offer.currency) + (cond ? ", " + T("ladder.legendCond") : ""), onclick: function () { focusStep(c.id); }, onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusStep(c.id); } } });
       g.appendChild(sv("circle", { cx: x, cy: LINE, r: isBest(c) ? 11 : 9 }));
-      var ty = above ? [LINE - 52, LINE - 34, LINE - 70] : [LINE + 44, LINE + 60, LINE + 76];
+      var ty = above ? [LINE - 70, LINE - 52, LINE - 88] : [LINE + 44, LINE + 60, LINE + 92];
+      var ly = above ? LINE - 34 : LINE + 76, bu = c.offer.url && safeUrl(c.offer.url);
       g.appendChild(sv("text", { "class": "t-name", x: x, y: ty[0] + (above ? 0 : 0), "text-anchor": "middle" }, cShort(c)));
       g.appendChild(sv("text", { "class": "t-price", x: x, y: ty[1], "text-anchor": "middle" }, money(c.offer.price, c.offer.currency)));
       if (cond) g.appendChild(sv("text", { "class": "t-sub", x: x, y: ty[2], "text-anchor": "middle" }, T("ladder.ifConfirmed")));
+      if (bu) g.appendChild(sv("a", { href: bu, rel: "noopener noreferrer", onclick: function (e) { e.stopPropagation(); }, onkeydown: function (e) { e.stopPropagation(); } }, sv("text", { x: x, y: ly, "text-anchor": "middle" }, T("offers.best") + " ↗")));
+      else g.appendChild(sv("text", { "class": "nolink", x: x, y: ly, "text-anchor": "middle" }, T("offers.noLink")));
       svg.appendChild(g);
     });
     if (m.doms.length) {
@@ -1159,7 +1269,7 @@ const LABELS = {
       var p = (c.offer.price - m.lo) / (m.hi - m.lo) * 100, q = m.b.ceiling != null ? (m.b.ceiling - m.lo) / (m.hi - m.lo) * 100 : null;
       var pos = el("div", { "class": "pos", style: "--p:" + p.toFixed(1) + "%;" + (q != null ? "--q:" + q.toFixed(1) + "%" : ""), "aria-hidden": "true" }, el("i"), q != null ? el("b") : null);
       var nm = el("span", { "class": "nm", "data-cond": T("ladder.ifConfirmed") }, cShort(c));
-      ol.appendChild(el("li", { "class": "t-node" + (cond ? " cond" : "") }, el("button", { type: "button", onclick: function () { focusStep(c.id); } }, nm, el("span", { "class": "pr" }, money(c.offer.price, c.offer.currency)), pos)));
+      ol.appendChild(el("li", { "class": "t-node" + (cond ? " cond" : "") }, el("button", { type: "button", onclick: function () { focusStep(c.id); } }, nm, el("span", { "class": "pr" }, money(c.offer.price, c.offer.currency)), pos), offerBlock(c)));
       var l = m.links[i];
       if (l) ol.appendChild(el("li", { "class": "t-link v-" + l.v }, el("span", { "class": "d" }, deltaText(l.st, l.a, l.b, m.cur)), l.v !== "none" ? el("span", { "class": "w" }, T("verdictNames." + l.v)) : null));
     });
@@ -1187,6 +1297,7 @@ const LABELS = {
       grid.appendChild(el("section", { "class": k[1] }, el("h4", null, T(k[2])),
         items.length ? el("ul", null, items.map(function (x) { return el("li", null, rich(x.text), " ", sids(x.sources)); })) : el("p", { "class": "muted" }, T("ladder.none"))));
     });
+    card.appendChild(el("div", { "class": "step-offers" }, offerBlock(a, true), offerBlock(b, true)));
     card.appendChild(grid);
     if (s.note) card.appendChild(el("p", { "class": "foot" }, rich(s.note)));
     return card;
@@ -1195,7 +1306,8 @@ const LABELS = {
     var L = R.ladder; if (!L || !L.steps || !L.steps.length) return null;
     var m = ladderModel(), kids = [];
     kids.push(el("p", { "class": "lead" }, T("ladder.lead")), legend());
-    kids.push(el("div", { "class": "rail-wrap" }, rail(m)), timeline(m));
+    kids.push(el("div", { "class": "rail-wrap" }, rail(m)),
+      el("ul", { "class": "rail-offers", "aria-label": T("offers.listTitle") }, m.nodes.map(function (c) { return el("li", null, offerBlock(c, true)); })), timeline(m));
     if (m.doms.length) {
       kids.push(el("div", { "class": "dominated" }, el("h3", null, T("ladder.dominatedTitle")),
         el("ul", null, m.doms.map(function (x) {
@@ -1249,8 +1361,28 @@ const LABELS = {
       dock.replaceChildren(buildDock(C[cid], d));
       cellBtns.forEach(function (b) { var on = b.getAttribute("data-c") === cid && b.getAttribute("data-d") === d; b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("sel", on); });
     }
+    var odock = el("div", { "class": "dock odock", id: "offers-dock", role: "region", "aria-live": "polite", hidden: true });
+    var obtns = [], openId = null;
+    function closeOdock(fromKey) {
+      if (openId == null) return;
+      var back = fromKey === true && odock.contains(document.activeElement) ? obtns.filter(function (b) { return b.getAttribute("data-c") === openId; })[0] : null;
+      openId = null; odock.hidden = true;
+      obtns.forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+      if (back) back.focus();
+    }
+    closeHooks.push(function (k) { closeOdock(k === true); });
+    function toggleOdock(c) {
+      if (openId === c.id) return closeOdock();
+      popups.forEach(function (d) { d.removeAttribute("open"); });
+      openId = c.id; odock.hidden = false;
+      odock.replaceChildren(el("h3", null, T("offers.listTitle") + " " + cName(c)), offerList(c));
+      obtns.forEach(function (b) { b.setAttribute("aria-expanded", b.getAttribute("data-c") === c.id ? "true" : "false"); });
+    }
     var thead = el("thead", null, el("tr", null, el("th", { scope: "col" }, ""), cands.map(function (c) {
-      return el("th", { scope: "col", "class": isExtra(c) ? "col-extra" : "" }, cShort(c), el("span", { "class": "sub" }, money(c.offer.price, c.offer.currency)), el("span", { "class": "sub" }, T("status." + c.status)));
+      var ob = c.offers.length ? el("button", { type: "button", "class": "offers-btn", "data-c": c.id, "aria-expanded": "false", "aria-controls": "offers-dock", onclick: function () { toggleOdock(c); } }, T("offers.button") + " (" + c.offers.length + ")") : null;
+      if (ob) obtns.push(ob);
+      return el("th", { scope: "col", "class": isExtra(c) ? "col-extra" : "" }, cShort(c), el("span", { "class": "sub" }, money(c.offer.price, c.offer.currency)), el("span", { "class": "sub" }, T("status." + c.status)),
+        el("div", { "class": "gth" }, bestLink(c), el("div", null, ob)));
     })));
     var canHover = window.matchMedia && matchMedia("(hover: hover)").matches;
     var tbody = el("tbody", null, DIMS.map(function (d) {
@@ -1282,7 +1414,7 @@ const LABELS = {
     var tools = el("div", { "class": "tools" }, hasExtra ? el("label", { "for": "show-extra" }, cb, T("scorecard.showExtra")) : null, sc);
     var first = (R.verdicts && R.verdicts.best_value && R.verdicts.best_value.candidate) || cands[0].id;
     select(first, "D2");
-    return sec("scorecard", "scorecard", el("p", { "class": "lead" }, T("scorecard.lead")), tools, wrap, dock);
+    return sec("scorecard", "scorecard", el("p", { "class": "lead" }, T("scorecard.lead")), tools, wrap, odock, dock);
   }
 
   /* ---- offers ---- */
@@ -1291,26 +1423,26 @@ const LABELS = {
     if (!cands.length) return null;
     var cur = (M.budget || {}).currency || "EUR", rows = [];
     cands.forEach(function (c) {
-      var o = c.offer;
-      rows.push(el("tr", null,
-        el("th", { scope: "row" }, cName(c), c.status !== "ranked" ? el("div", null, chip("plain", T("status." + c.status))) : null),
-        el("td", null, o.url && safeUrl(o.url) ? el("a", { href: safeUrl(o.url), rel: "noopener noreferrer" }, o.seller) : o.seller),
-        el("td", null, T("sellerTypes." + o.seller_type)),
-        el("td", null, chip(c.model_match === "exact" ? "good" : "warn", T("matchNames." + c.model_match))),
-        el("td", { "class": "r num" }, money(o.price, o.currency)),
-        el("td", null, o.tax_delivery || U),
-        el("td", { "class": "num" }, o.date || U),
-        el("td", null, o.in_stock || U),
-        el("td", null, o.reference === false ? chip("warn", T("offers.no")) : chip("good", T("offers.yes")), o.note ? el("div", { "class": "muted" }, rich(o.note)) : null)));
-      (c.other_offers || []).forEach(function (a) {
-        rows.push(el("tr", { "class": "alt" }, el("td", null, "↳ " + T("offers.otherPrefix")), el("td", null, a.seller), el("td", null, T("sellerTypes." + a.seller_type)), el("td", null, cShort(c)),
-          el("td", { "class": "r num" }, money(a.price, a.currency || cur)), el("td", { colspan: 4 }, rich(a.note), " ", sids(a.sources))));
+      sortedOffers(c).forEach(function (o, i) {
+        var u = o.url && safeUrl(o.url);
+        var elig = o.is_reference ? chip("good", T("offers.refShort")) : o.eligible === true ? chip("plain", T("offers.eligible")) : o.eligible === false ? chip("warn", T("offers.notEligible")) : chip("unk", U);
+        rows.push(el("tr", { "class": (i ? "alt" : "") + (o.eligible === false ? " inel" : "") },
+          i ? el("td", null, "↳ " + cShort(c)) : el("th", { scope: "row" }, cName(c), c.status !== "ranked" ? el("div", null, chip("plain", T("status." + c.status))) : null),
+          el("td", null, o.seller),
+          el("td", null, T("sellerTypes." + o.seller_type)),
+          el("td", null, chip(c.model_match === "exact" ? "good" : "warn", T("matchNames." + c.model_match))),
+          el("td", { "class": "r num" }, money(o.price, o.currency || cur)),
+          el("td", null, o.tax_delivery || U),
+          el("td", { "class": "num" }, o.date || U),
+          el("td", null, o.in_stock || U),
+          el("td", null, elig, o.eligible === false && o.ineligible_reason ? el("div", { "class": "muted" }, rich(o.ineligible_reason)) : null, o.note ? el("div", { "class": "muted" }, rich(o.note)) : null),
+          el("td", null, u ? el("a", { href: u, rel: "noopener noreferrer" }, T("offers.openPage") + " ↗") : chip("unk", T("offers.noLink")))));
       });
     });
     var table = el("table", { "data-label": T("offers.caption") }, el("caption", { "class": "sr" }, T("offers.caption")),
-      el("thead", null, el("tr", null, ["cand", "seller", "type", "match", "price", "taxDelivery", "date", "stock", "ref"].map(function (k) { return el("th", { scope: "col", "class": k === "price" ? "r" : "" }, T("offers." + k)); }))),
+      el("thead", null, el("tr", null, ["cand", "seller", "type", "match", "price", "taxDelivery", "date", "stock", "ref", "link"].map(function (k) { return el("th", { scope: "col", "class": k === "price" ? "r" : "" }, T("offers." + k)); }))),
       el("tbody", null, rows));
-    var kids = [el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": T("offers.caption") }, table)];
+    var kids = [el("p", { "class": "lead" }, T("offers.allLead")), el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": T("offers.caption") }, table)];
     var sp = R.offers_spread;
     if (sp) kids.push(el("p", { "class": "spread" }, el("b", null, T("offers.spread") + " : "), sp.scope ? sp.scope + " — " : "",
       T("offers.min") + " ", el("span", { "class": "num" }, money(sp.min, sp.currency || cur)), " · " + T("offers.median") + " ", el("span", { "class": "num" }, sp.median == null ? U : money(sp.median, sp.currency || cur)),
@@ -1409,7 +1541,6 @@ const LABELS = {
       if (c.d1) col1.appendChild(el("div", null, el("h4", null, T("candidates.d1")), d1Chip(c.d1.state), " ", rich(c.d1.note), " ", sids(c.d1.sources)));
       if (c.offer) col1.appendChild(el("div", null, el("h4", null, T("candidates.offer")), el("div", { "class": "num" }, offerLine(c.offer)), el("div", null, c.offer.tax_delivery || ""), el("div", null, T("offers.stock") + " : " + (c.offer.in_stock || U) + " · " + T("matchNames." + c.model_match)),
         c.offer.note ? el("div", { "class": "muted" }, rich(c.offer.note)) : null));
-      if (c.other_offers && c.other_offers.length) col1.appendChild(el("div", null, el("h4", null, T("candidates.other")), el("ul", null, c.other_offers.map(function (a) { return el("li", null, money(a.price, a.currency), " · " + a.seller + " : ", rich(a.note), " ", sids(a.sources)); }))));
       var col2 = el("div", null);
       var ul = el("ul", { "class": "mini" });
       ["D2", "D3", "D4", "D5", "D6", "D7", "D8"].forEach(function (k) {
@@ -1427,7 +1558,7 @@ const LABELS = {
       if (c.note) { col3.appendChild(el("h4", null, T("candidates.note"))); col3.appendChild(el("p", null, rich(c.note))); }
       body.appendChild(col1); body.appendChild(col2); body.appendChild(col3);
       d.appendChild(body);
-      return d;
+      return el("article", { "class": "candwrap" }, offerBlock(c), d);
     });
     return sec("candidates", "candidates", el("div", { "class": "cands" }, cards));
   }

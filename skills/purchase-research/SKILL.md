@@ -47,8 +47,11 @@ reorder them.
   batched request to the user listing the pages to open and what to read, and
   continue with what is available. When the user cannot be asked, put that
   batched "pages to open" list in the report instead.
+- Ratings and offers can be extracted cheaply from pages that allow it (JSON-LD): see
+  `scripts/jsonld_probe/README.md`.
 - `paywalled` lab: use the free summary or verdict visible without login, record
-  it as such, never infer hidden scores.
+  it as such, never infer hidden scores. If the profile says the user subscribes,
+  the signed-in route in `references/personal-layer.md` ("Access") applies first.
 - Review integrity: do at least the minimum checks doable by plain fetch
   (`references/trust-assessment.md`, section B). If even those cannot be done,
   D6 is `U`.
@@ -105,7 +108,7 @@ come in the next step.
 Follow `references/trust-assessment.md`. Assess the brand (D4, per candidate)
 and the seller (D5, per offer) SEPARATELY: a marketplace third-party seller is
 not the brand. An offer is (candidate, seller, dated price including tax and
-delivery, in stock). Run the review-integrity checks before using any review
+delivery, in stock, product-page URL; link rules in `references/scorecard.md`). Run the review-integrity checks before using any review
 number, and use them to finish D6.
 
 ### 6. Apply red-flag rules
@@ -142,22 +145,23 @@ drop, a missing data point, a changed need).
 Write the chat summary using `templates/report.md`. If a store is reachable,
 save the report as a research note, propose (never silently write) profile
 updates, and update the watch list on request
-(`references/personal-layer.md`). Claude only: to publish the report as an
-artifact, see "Artifact representation" below.
+(`references/personal-layer.md`). Other formats: see "Representations" below.
 
-## Artifact representation (Claude only, optional)
+## Representations
 
-The same findings can be shown as a designed page instead of flat Markdown: a
-proportional price-ladder graphic, a scorecard heat grid, trust and flag panels,
-linked sources. The chat summary stays the primary output; the page is an
-addition.
-- Method and rules: `references/claude-artifact-report.md` (read it first; it
-  sends you to the hosting guide, which wins over the file).
-- Template: `templates/report-artifact.html`. All content lives in one `REPORT`
-  object that mirrors `templates/report.md`; fill it from the finished report and
-  never fill gaps (unknown stays `U`).
-- The page is private to its owner until the owner shares it. A report that used
-  the personal layer is not shared without asking.
+The chat summary (`templates/report.md` structure) is always produced. The
+research can also be written in other formats, each optional, each a pair of one
+method file and one template:
+1. Markdown note, for a note store such as Joplin or a folder:
+   `references/representation-markdown.md` + `templates/report.md`.
+2. Claude artifact (Claude only): `references/representation-claude-artifact.md`
+   + `templates/report-artifact.html`.
+
+A further format gets the same pair (`references/representation-<name>.md` and a
+template). Every format carries the same content, the same offer links (each
+model one click from its offers) and the same `U` for unknowns; a format never
+fills a gap. Sharing rules (private by default; personal-layer content is not
+shared without asking) live in the reference files.
 
 ## Anti-patterns
 
