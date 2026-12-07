@@ -417,7 +417,7 @@ const REPORT = {
     country: "France",
     horizon: "5 ans",
     budget: { min: 300, max: 600, ceiling: 600, tolerance: 660, currency: "EUR" },
-    change_notice: "Le budget est passé de 300-400 EUR (premier passage, même jour) à 300-600 EUR (plafond 600 EUR, tolérance de sélection +10 % soit 660 EUR). Les étapes 3 (candidats), 7 (échelle de prix) et 8 (verdict) ont été refaites ; les preuves déjà réunies ont été conservées avec leur date d'origine (S34).",
+    change_notice: "Le budget est passé de 300-400 EUR (premier passage, même jour) à 300-600 EUR (plafond 600 EUR, tolérance de sélection +10 % soit 660 EUR). Les étapes 3 (candidats), 7 (échelle de prix) et 8 (verdict) ont été refaites ; les preuves déjà réunies ont été conservées avec leur date d'origine (S34). Le 2026-12-07, iRobot (Roomba), oublié du panel au premier passage, a été étudié : voir « Considérés et écartés » et la section Confiance.",
     gates: [
       "Vidage automatique de la poussière dans la station",
       "Station avec réservoir d'eau propre ET d'eau sale (remplissage et récupération automatiques)",
@@ -706,6 +706,8 @@ const REPORT = {
     { name: "Eufy Omni E25", reason: "Aucune offre française trouvée : D1 « vendu en France » non vérifié.", sources: ["S22", "S13"] },
     { name: "Ecovacs série X (X11S, X12S)", reason: "X11S à 699 EUR, au-dessus de 660 EUR ; X12S à 1 349 EUR : hors budget.", sources: ["S16", "S10"] },
     { name: "Roborock Qrevo 5AE, QR 598, Qrevo 2 ProX", reason: "Seules offres : vendeurs tiers de la place de marché Boulanger non identifiables (D5 = U) ; aucun test du modèle exact lu.", sources: ["S22", "S24"] },
+    { name: "iRobot Roomba Plus 415, 515, 575, 675 et Max 775 (ajoutés le 2026-12-07)", reason: "Oubliés au premier passage. Sur les fiches, ils passent les indispensables : vidage automatique, réservoirs d'eau propre et sale (volumes d'après Boulanger, S37), LiDAR ClearView d'après irobot.fr (S36) ; le LiDAR du 675 reste non vérifié (aucune page officielle). Offres lues le 2026-12-07 : 515 à 329 EUR (boutique irobot.fr), 415 à 399 EUR (Boulanger), 575 à 428 EUR (vendeur tiers), 675 à 572 EUR (vendeur tiers), Max 775 à 529 EUR (irobot.fr). Écartés de l'échelle comme les autres modèles sans mesure : aucun test mesuré du modèle exact (Lavelab : aucun Roomba ; Que Choisir : résultats payants), seulement des essais de presse (Café du Geek : 575 à 8,3/10, Max 775 à 8,5/10) qui ne sont pas des mesures. D2 = U : non comparables. À réétudier si une mesure indépendante paraît ; le 515 à 329 EUR est alors le premier à regarder.", sources: ["S36", "S37", "S38", "S41"] },
+    { name: "iRobot Roomba Plus 405, 505, 506 ; Max 705, 875, 876 ; Combo 115", reason: "405 et 505 : réservoir d'eau sale contesté (deux fiches Boulanger du 505 se contredisent ; Que Choisir indique « Non » pour les deux). 506 : LiDAR non confirmé officiellement. Max 705, 875, 876 : au-dessus de 660 EUR. Combo 115 : station sans réservoirs d'eau.", sources: ["S36", "S37"] },
     { name: "Tineco, Eufy (marques)", reason: "Tineco : Lavelab ne teste que des aspirateurs-laveurs à main. Eufy : Trustpilot 3,1 (14 k), Tineco 4,0 (4 k) : seules marques qui se distinguent, piste et non conclusion.", sources: ["S25"] }
   ],
 
@@ -734,6 +736,13 @@ const REPORT = {
         platforms: [{ platform: "Trustpilot, narwal.com", rating: 1.6, count: 60, one_star_pct: 85, five_star_pct: 8, claimed: false, invited: false, twelve_month_count: 44, read_date: "2026-12-06", note: "Moins de 100 avis : la règle de plafonnement ne s'applique pas.", sources: ["S27"] }],
         themes: ["après-vente", "points de fidélité", "pompe de vidange : deux pannes identiques en moins d'un an (avis isolé)"],
         note: "T2 retenu par le plafond « signaux minces ou mitigés ».", sources: ["S24", "S27", "S32"]
+      },
+      {
+        name: "iRobot (Roomba, propriété de Picea)", level: "T2", provisional: true, candidates: [],
+        launch: { text: "Propriétaire depuis le 2026-01-23 : Picea (fabricant sous contrat et prêteur), à l'issue d'une procédure Chapter 11 ouverte en décembre 2025 (communiqué de la marque). Âge légal NOT-CHECKED. Vendeur sur irobot.fr : iROBOT UK LTD, société de droit britannique non immatriculée au RCS ; SIREN 890751902 tel qu'imprimé par le vendeur, non recoupé au registre.", sources: ["S38", "S39"] },
+        platforms: [{ platform: "Trustpilot, irobot.fr", rating: 1.4, count: 44, one_star_pct: 98, five_star_pct: 2, claimed: false, invited: false, twelve_month_count: 41, read_date: "2026-12-07", note: "Moins de 100 avis : plafond T3 et alerte « preuves minces ». Le profil irobot.com affiche 1,2 pour environ 2 000 avis : lu en barre latérale seulement, page non ouverte.", sources: ["S40"] }],
+        themes: ["après-vente injoignable ou inefficace", "pannes quelques mois après l'achat", "retours non réparés", "remboursements tardifs", "perte de cartes"],
+        note: "Plafond T3 par la règle (44 avis), abaissé à T2 provisoire par jugement : changement de propriétaire récent, engagements de garantie, d'application et de pièces détachées en France non documentés dans le communiqué, vendeur irobot.fr de droit britannique. Rappel produit : VERIFIED-ABSENT (S31, requêtes « irobot » et « roomba » du 2026-12-07).", sources: ["S31", "S38", "S39", "S40"]
       }
     ],
     sellers: [
@@ -760,7 +769,7 @@ const REPORT = {
       }
     ],
     review_integrity: [
-      { platform: "Trustpilot (marques et vendeurs)", level: "boutique", result: null, volume: "voir ci-dessus", invited_share: "invités : Ecovacs oui ; Dreametech et Narwal non ; Roborock et Boulanger aucun historique récent", notes: "Non concerné par D6 (alimente D4 et D5). Moyennes non utilisées : toute la catégorie est à 1,2-1,9 sauf Eufy 3,1 et Tineco 4,0.", sources: ["S25", "S26", "S27", "S28", "S29", "S30"] },
+      { platform: "Trustpilot (marques et vendeurs)", level: "boutique", result: null, volume: "voir ci-dessus", invited_share: "invités : Ecovacs oui ; Dreametech, Narwal et iRobot non ; Roborock et Boulanger aucun historique récent", notes: "Non concerné par D6 (alimente D4 et D5). Moyennes non utilisées : toute la catégorie est à 1,2-1,9 (iRobot : 1,4 sur irobot.fr, 1,2 sur irobot.com) sauf Eufy 3,1 et Tineco 4,0.", sources: ["S25", "S26", "S27", "S28", "S29", "S30", "S40"] },
       { platform: "Boulanger, avis produit", level: "produit", result: "INCONCLUSIVE", volume: "Narwal Flow 15 (4,1/5), L50 Ultra AE 32 (4,4/5), Aqua10 137 (4,3/5)", invited_share: "inconnue (collecte par le marchand)", notes: "Aucun histogramme, aucune date lue : concentration dans le temps non testable ; compté FAIL.", sources: ["S17", "S18", "S19"] },
       { platform: "Electro Dépôt, avis produit", level: "produit", result: "INCONCLUSIVE", volume: "L40 AE 127 ; autres modèles 219 à 339", invited_share: "inconnue", notes: "Aucun histogramme ; compté FAIL.", sources: ["S34"] },
       { platform: "Boutique Ecovacs, avis produit", level: "produit", result: null, volume: "0", invited_share: null, notes: "Aucun avis (« Avis 0 »).", sources: ["S14"] },
@@ -805,6 +814,8 @@ const REPORT = {
   },
 
   pages_to_open: [
+    { text: "Trustpilot irobot.com (profil d'environ 2 000 avis, note 1,2 en barre latérale) : lire l'histogramme et les thèmes d'après-vente ; seul irobot.fr a été lu." },
+    { text: "Notice et pages d'assistance iRobot des Roomba Plus 415/515/575 : volumes officiels des réservoirs et engagements de garantie, d'application et de pièces après la reprise par Picea." },
     { text: "Que Choisir, comparatif aspirateurs robots (notes des Dreame L40 Ultra AE, Ecovacs T80S Omni, Narwal Flow).", url: "https://www.quechoisir.org/comparatif-aspirateur-robot-n387/top/" },
     { text: "Test-Achats, fiches des mêmes modèles (score global et sous-notes)." },
     { text: "RTINGS, revue du Dreame L40 Ultra et du MOVA P50 Pro Ultra." },
@@ -854,7 +865,13 @@ const REPORT = {
     { id: "S32", title: "Narwal, communiqué des 10 ans et reprise presse (TechNode)", url: "https://us.narwal.com/blogs/press/celebrates-10-years-of-innovation-bringing-smart-floor-care", kind: "brand", tier: "C", published: null, accessed: "2026-12-06", model_tested: null, note: "résultat de recherche, non ouvert" },
     { id: "S33", title: "Wikipédia (en), Dreame Technology et Ecovacs", url: "https://en.wikipedia.org/wiki/Dreame_Technology", extra_urls: ["https://en.wikipedia.org/wiki/Ecovacs"], kind: "wiki", tier: "B", published: null, accessed: "2026-12-06", model_tested: null, note: "communautaire ; premier passage" },
     { id: "S34", title: "Rapport du premier passage (300-400 EUR, même jour)", url: null, kind: "report", tier: null, published: "2026-12-06", accessed: "2026-12-06", model_tested: null, note: "scratchpad, robot-report.md ; réutilisé, voir le texte" },
-    { id: "S35", title: "Trustpilot, dreame-technology.com (1,6 ; 1 559 avis ; 81 % à 1 étoile ; non revendiqué ; 816 avis en 12 mois)", url: "https://fr.trustpilot.com/review/dreame-technology.com", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique" }
+    { id: "S35", title: "Trustpilot, dreame-technology.com (1,6 ; 1 559 avis ; 81 % à 1 étoile ; non revendiqué ; 816 avis en 12 mois)", url: "https://fr.trustpilot.com/review/dreame-technology.com", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique" },
+    { id: "S36", title: "iRobot France : fiches Roomba Plus 415, 515, 575 et Max 775 (navigation, station)", url: "https://www.irobot.fr/fr_FR/roomba-plus-515-combo/N285040.html", extra_urls: ["https://www.irobot.fr/fr_FR/roomba-plus-415-combo/G285040.html", "https://www.irobot.fr/fr_FR/roomba-plus-575-combo/R285040.html", "https://www.irobot.fr/fr_FR/roomba-max-775-combo/X285040.html"], kind: "brand", tier: "C", published: null, accessed: "2026-12-07", model_tested: "415, 515, 575, 775", note: "déclarations de marque : aucun volume de réservoir" },
+    { id: "S37", title: "Boulanger : fiches iRobot (réservoirs, vendeurs, prix)", url: "https://www.boulanger.com/c/aspirateur-robot/brand~irobot", extra_urls: ["https://www.boulanger.com/ref/9001054766", "https://www.boulanger.com/ref/9001054767", "https://www.boulanger.com/ref/1249273", "https://www.boulanger.com/ref/1249274"], kind: "merchant", tier: "C", published: null, accessed: "2026-12-07", model_tested: "415, 515, 575, 675", note: "fiches détaillées incohérentes pour le 505 ; vendeurs tiers de la place de marché non évalués" },
+    { id: "S38", title: "iRobot France : conditions de vente (vendeur iROBOT UK LTD)", url: "https://www.irobot.fr/fr_FR/terms-of-sale.html", kind: "brand", tier: "C", published: null, accessed: "2026-12-07", model_tested: null, note: "entité telle qu'imprimée par le vendeur ; registre non consulté" },
+    { id: "S39", title: "iRobot : communiqué de clôture de la transaction avec Picea (2026-01-23)", url: "https://media.irobot.com/2026-01-23-iRobot-Completes-Court-Supervised-Transaction-with-Picea,-Enabling-the-Next-Chapter-of-Growth", kind: "brand", tier: "C", published: "2026-01-23", accessed: "2026-12-07", model_tested: null, note: "ne dit rien de la garantie, de l'application ni des pièces en France" },
+    { id: "S40", title: "Trustpilot, irobot.fr (1,4 ; 44 avis ; 98 % à 1 étoile ; non revendiqué ; 41 avis en 12 mois)", url: "https://fr.trustpilot.com/review/www.irobot.fr", kind: "review", tier: "C", published: null, accessed: "2026-12-07", model_tested: "boutique", note: "lu au navigateur" },
+    { id: "S41", title: "Café du Geek : essais des Roomba Plus 575 Combo (8,3/10) et Max 775 Combo (8,5/10)", url: "https://lecafedugeek.fr/test-irobot-roomba-plus-575-combo-enfin-un-robot-de-grande-qualite-a-un-tout-petit-prix/", extra_urls: ["https://lecafedugeek.fr/test-aspirateur-robot-irobot-roomba-max-775-combo/"], kind: "lab", tier: "C", published: "2026-10", accessed: "2026-12-07", model_tested: "575, 775", note: "essai de presse, pas de protocole mesuré ; exemplaires éventuellement prêtés" }
   ]
 };
 
