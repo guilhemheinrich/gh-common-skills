@@ -918,7 +918,7 @@ const LABELS = {
   verdictNames: { justified: "Justifié", partly: "Partiellement justifié", not_justified: "Non justifié", not_demonstrated: "Non démontré" },
   matters: { essential: "Essentiel", useful: "Utile", irrelevant: "Sans intérêt", label: "Compte pour vous" },
   scorecard: {
-    lead: "Chaque dimension est notée de 0 à 4 ; U (hachuré) signifie inconnu, jamais zéro. Touchez ou survolez une case, ou sélectionnez-la au clavier, pour voir ses sous-notes et ses sources.",
+    lead: "Chaque dimension est notée de 0 à 4 ; U (hachuré) signifie inconnu, jamais zéro. Cliquez sur une case (ou touchez-la, ou activez-la au clavier) pour voir ses sous-notes et ses sources.",
     showExtra: "Afficher les candidats dominés, écartés ou non éligibles", scale: "Échelle", mean: "moy.",
     hint: "Sélectionnez une case pour afficher le détail.", score: "Note", n: "n", conf: "Confiance", sub: "Sous-notes", src: "Sources", note: "Note", partial: "Partiel",
     unrounded: "Moyenne non arrondie", criterion: "Critère", result: "Mesure", d1: "Adéquation (critères éliminatoires)",
@@ -1434,7 +1434,6 @@ const LABELS = {
       return el("th", { scope: "col", "class": isExtra(c) ? "col-extra" : "" }, cShort(c), el("span", { "class": "sub" }, money(c.offer.price, c.offer.currency)), el("span", { "class": "sub" }, T("status." + c.status)),
         el("div", { "class": "gth" }, bestLink(c), el("div", null, ob)));
     })));
-    var canHover = window.matchMedia && matchMedia("(hover: hover)").matches;
     var tbody = el("tbody", null, DIMS.map(function (d) {
       return el("tr", null, el("th", { scope: "row" }, T("dims." + d)), cands.map(function (c) {
         var x = cellData(c, d), inner;
@@ -1448,7 +1447,7 @@ const LABELS = {
         }
         var btn = el("button", { type: "button", "class": "cell", "data-c": c.id, "data-d": d, "aria-pressed": "false", "aria-controls": "score-dock",
           "aria-label": cName(c) + ", " + T("dims." + d) + ": " + (d === "D1" ? x.state : (x.score == null ? U : x.score)),
-          onclick: function () { select(c.id, d); }, onmouseenter: canHover ? function () { select(c.id, d); } : null }, inner);
+          onclick: function () { select(c.id, d); } }, inner);
         cellBtns.push(btn);
         return el("td", { "class": isExtra(c) ? "col-extra" : "" }, btn);
       }));
