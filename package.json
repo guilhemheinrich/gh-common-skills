@@ -1,0 +1,9 @@
+{
+  "name": "gh-common-skills",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:plugins": "node scripts/build-plugins.mjs --out dist",
+    "test:plugins": "node --test scripts/build.test.mjs"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "marketplace": {
+    "name": "gh-common-skills",
+    "description": "Shared, general-purpose skills for Claude Code, one plugin per skill.",
+    "owner": {
+      "name": "guilhemheinrich"
+    }
+  }
+}
