@@ -214,6 +214,22 @@ class RobotsTests(unittest.TestCase):
         prober, _, _ = make_prober(pages={url: ok_response("<p>x</p>", url)}, robots=robots)
         self.assertNotEqual(prober.probe_url(url)["status"], "blocked_by_robots")
 
+    def test_find_matching_rule_wildcard_and_anchor(self):
+        text = "User-agent: *\nDisallow: /*/checkout # comment\nAllow: /a$\nDisallow:\n"
+        ua = "purchase-research-jsonld-probe/1.0"
+        self.assertEqual(probe.find_matching_rule(text, ua, "https://x.test/en/checkout?x=1"),
+                         "Disallow: /*/checkout")
+        self.assertEqual(probe.find_matching_rule(text, ua, "https://x.test/a"), "Allow: /a$")
+        self.assertIsNone(probe.find_matching_rule(text, ua, "https://x.test/a/b"))
+        self.assertIsNone(probe.find_matching_rule("", ua, "https://x.test/a"))
+
+    def test_find_matching_rule_specific_group_over_star(self):
+        text = ("User-agent: *\nDisallow: /\n\n"
+                "User-agent: other\nUser-agent: purchase-research-jsonld-probe\nDisallow: /private\n")
+        ua = "purchase-research-jsonld-probe/1.0"
+        self.assertEqual(probe.find_matching_rule(text, ua, "https://x.test/private/1"), "Disallow: /private")
+        self.assertIsNone(probe.find_matching_rule(text, ua, "https://x.test/public"))
+
     def test_missing_robots_allows(self):
         url = "https://a.test/x"
         prober, _, _ = make_prober(pages={url: ok_response(fixture("no_jsonld.html"), url)},

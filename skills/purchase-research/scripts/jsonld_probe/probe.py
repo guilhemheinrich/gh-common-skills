@@ -22,6 +22,7 @@ import datetime as dt
 import http.client
 import json
 import os
+import re
 import socket
 import sys
 import time
@@ -643,7 +644,7 @@ class Prober:
         allowed = parser.can_fetch(self.user_agent, url)
         if allowed:
             return RobotsDecision(True)
-        return RobotsDecision(False, rule=find_matching_rule(parser, self.user_agent, url))
+        return RobotsDecision(False, rule=find_matching_rule(getattr(parser, "probe_text", ""), self.user_agent, url))
 
     def _load_robots(self, origin: str, host: str):
         robots_url = origin + "/robots.txt"
@@ -653,6 +654,7 @@ class Prober:
         except FetchError as exc:
             return None, RobotsDecision(False, error=f"robots.txt could not be read ({exc})")
         parser = urllib.robotparser.RobotFileParser()
+        parser.probe_text = ""  # raw robots.txt text, used only to name the matching rule
         if status in (401, 403):
             return None, RobotsDecision(False, rule=f"robots.txt returned HTTP {status} (treated as disallow all)")
         if status >= 500:
@@ -660,6 +662,7 @@ class Prober:
         if 400 <= status < 500:
             parser.parse([])  # no robots.txt: nothing is disallowed
         else:
+            parser.probe_text = text
             parser.parse(text.splitlines())
         return parser, None
 
@@ -743,19 +746,59 @@ def decode_body(resp: Response) -> str:
         return resp.body.decode("utf-8", errors="replace")
 
 
-def find_matching_rule(parser: urllib.robotparser.RobotFileParser, user_agent: str, url: str) -> str | None:
-    """Best-effort lookup of the robots.txt line that decided the outcome."""
+def _robots_groups(text: str) -> list[tuple[list[str], list[tuple[bool, str]]]]:
+    """Split robots.txt text into (agents, [(is_allow, path), ...]) groups."""
+    groups: list[tuple[list[str], list[tuple[bool, str]]]] = []
+    agents: list[str] = []
+    rules: list[tuple[bool, str]] = []
+    in_rules = False
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        field, _, value = line.partition(":")
+        field, value = field.strip().lower(), value.strip()
+        if field == "user-agent":
+            if in_rules:
+                groups.append((agents, rules))
+                agents, rules, in_rules = [], [], False
+            agents.append(value.lower())
+        elif field in ("allow", "disallow") and agents:
+            in_rules = True
+            rules.append((field == "allow", value))
+    if agents:
+        groups.append((agents, rules))
+    return groups
+
+
+def _robots_path_matches(pattern: str, target: str) -> bool:
+    """Prefix match with '*' wildcard and trailing '$' end anchor."""
+    if not pattern:
+        return False
+    anchored = pattern.endswith("$")
+    if anchored:
+        pattern = pattern[:-1]
+    regex = ".*".join(re.escape(piece) for piece in pattern.split("*"))
+    return re.match(regex + ("$" if anchored else ""), target) is not None
+
+
+def find_matching_rule(text: str, user_agent: str, url: str) -> str | None:
+    """Best-effort lookup of the robots.txt line that decided the outcome.
+
+    Scans the raw robots.txt text instead of relying on private urllib.robotparser internals.
+    """
     parts = urllib.parse.urlsplit(url)
-    path = urllib.parse.urlunsplit(("", "", parts.path or "/", parts.query, parts.fragment))
-    entries = list(getattr(parser, "entries", []))
-    default = getattr(parser, "default_entry", None)
-    candidates = [e for e in entries if e.applies_to(user_agent)]
-    if not candidates and default is not None:
-        candidates = [default]
-    for entry in candidates:
-        for line in entry.rulelines:
-            if line.applies_to(path):
-                return f"{'Allow' if line.allowance else 'Disallow'}: {line.path}"
+    target = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+    token = user_agent.split("/", 1)[0].strip().lower()
+    groups = _robots_groups(text or "")
+    chosen = next((g for g in groups if any(a != "*" and a and a in token for a in g[0])), None)
+    if chosen is None:
+        chosen = next((g for g in groups if "*" in g[0]), None)
+    if chosen is None:
+        return None
+    for is_allow, path in chosen[1]:
+        if _robots_path_matches(path, target):
+            return f"{'Allow' if is_allow else 'Disallow'}: {path}"
     return None
 
 
