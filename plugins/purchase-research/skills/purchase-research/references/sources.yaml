@@ -1,0 +1,867 @@
+# Reference sources for the purchase-research skill.
+#
+# Each entry describes ONE site Claude may consult. Add an entry by copying an
+# existing one and filling every field. Only add a site after fetching it and
+# confirming it resolves and does what "measures" claims. Drop (do not guess a
+# replacement for) a site that is discontinued.
+#
+# Schema:
+#   id            unique slug, referenced by category profiles
+#   name          display name
+#   url           home page (or the most useful stable entry point)
+#   search_url    OPTIONAL; template with placeholders {query} (free text),
+#                 {domain} (a web domain, for example example.com) or {product}
+#                 (an endoflife.date product slug); only if the pattern was
+#                 actually verified to work
+#   kind          lab_test | editorial_review | user_reviews | company_registry |
+#                 insolvency | domain_history | merchant_check | recall |
+#                 repairability | energy_label | software_lifecycle |
+#                 vulnerability | privacy | price_history | community |
+#                 legislation | enforcement | consumer_help
+#   categories    list of product categories, or [all]
+#   region        list from: fr, eu, uk, de, be, us, intl
+#   measures      what the source actually provides
+#   independence  independent | ad_funded | affiliate_funded | merchant_paid |
+#                 community | government
+#   caveats       known limits, biases, access constraints
+#   tier          A = measured/official, B = aggregated/editorial, C = signal only
+#   last_checked  date the URL was last fetched and confirmed (YYYY-MM-DD)
+#   status        what Claude's own web-fetch tool (WebFetch or an equivalent
+#                 fetch tool, not curl) returns:
+#                 ok = readable content
+#                 degraded = blocked, robots-forbidden, or a JS app whose content
+#                   is not in the fetched HTML (use a browser tool or the user's browser)
+#                 paywalled = readable, results behind a subscription
+#                 When a source is blocked for one tool, try another tool the
+#                 session offers (fetch MCP, browser pane); never bypass a bot check.
+#
+# Rules: tier A/B sources can carry a score; tier C sources never decide a score
+# ALONE (D6 is built from at least 2 tier C platforms that pass the integrity
+# test, see references/trust-assessment.md). merchant_paid sources are tier C.
+# affiliate_funded labs stay tier B at most and can carry a score. Values that a
+# manufacturer declares and a registry republishes count as the manufacturer's
+# declaration, not as independent evidence. Never rely on a single source for a
+# score (see the evidence floor in references/scorecard.md).
+
+# ---------------------------------------------------------------- lab / editorial
+- id: quechoisir
+  name: UFC-Que Choisir
+  url: https://www.quechoisir.org
+  kind: lab_test
+  categories: [all]
+  region: [fr]
+  measures: "Independent lab comparisons, reliability surveys from member data, buying guides, consumer-law information."
+  independence: independent
+  caveats: "Most test tables and reliability surveys are behind a subscription; free pages give conclusions only. No advertising, member-funded. Consumer organisations may republish joint international (ICRT) test campaigns: count a shared test once."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: 60millions
+  name: 60 Millions de consommateurs
+  url: https://www.60millions-mag.com
+  kind: lab_test
+  categories: [all]
+  region: [fr]
+  measures: "Comparative lab tests and consumer investigations published by the French National Consumer Institute."
+  independence: independent
+  caveats: "Full test tables are partly paywalled; coverage is narrower than Que Choisir."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: lesnumeriques
+  name: Les Numeriques
+  url: https://www.lesnumeriques.com
+  kind: lab_test
+  categories: [tv, monitor, laptop, smartphone, headphones, camera, appliance]
+  region: [fr]
+  measures: "Measured lab tests with its own protocols for consumer electronics and some appliances, plus buying guides."
+  independence: affiliate_funded
+  caveats: "Funded by advertising and affiliate links; the lab measurements are the valuable part, the buying guides less so. Some content is paywalled."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: rtings
+  name: RTINGS
+  url: https://www.rtings.com
+  search_url: https://www.rtings.com/search?q={query}
+  kind: lab_test
+  categories: [tv, monitor, headphones, soundbar, mouse, keyboard, laptop, vacuum, robot-vacuum, washer]
+  region: [intl]
+  measures: "Standardised, repeatable lab measurements with public methodology and comparison tools."
+  independence: affiliate_funded
+  caveats: "Affiliate and paid-insider model; units are bought at retail. Mostly US models; EU model numbers can differ. Some detail is behind the Insider tier. The robot-vacuum silo is paywalled (page data flags a triggered paywall; plain fetch returns only titles and menus). /vacuum/ URLs redirect to /robot-vacuum/ (use https://www.rtings.com/robot-vacuum)."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: notebookcheck
+  name: Notebookcheck
+  url: https://www.notebookcheck.net
+  kind: lab_test
+  categories: [laptop, smartphone, tablet, monitor]
+  region: [intl]
+  measures: "In-depth measured reviews: performance, thermals, noise, battery, display, repairability notes."
+  independence: affiliate_funded
+  caveats: "Affiliate-funded; some units supplied by manufacturers (disclosed in reviews). Readable with the standard fetch tools on 2026-12-06 (an earlier plain scripted request got 403: fall back to a browser tool)."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: which
+  name: Which?
+  url: https://www.which.co.uk
+  kind: lab_test
+  categories: [all]
+  region: [uk]
+  measures: "Independent lab tests, reliability surveys, Best Buy and Don't Buy lists, consumer rights guidance."
+  independence: independent
+  caveats: "Most test results require a paid membership. UK models and regulations. Consumer organisations may republish joint international (ICRT) test campaigns: count a shared test once."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: stiftungwarentest
+  name: Stiftung Warentest
+  url: https://www.test.de
+  kind: lab_test
+  categories: [all]
+  region: [de, eu]
+  measures: "Independent comparative tests with published methodology, German foundation funded by the federal government and sales."
+  independence: independent
+  caveats: "In German; detailed results are paid per article. Models sold in Germany. Consumer organisations may republish joint international (ICRT) test campaigns: count a shared test once."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: testachats
+  name: Test-Achats
+  url: https://www.test-achats.be
+  kind: lab_test
+  categories: [all]
+  region: [be, eu]
+  measures: "Belgian consumer organisation: lab tests (shared with sister organisations), reliability data, consumer rights."
+  independence: independent
+  caveats: "Subscription required for most results; some tests duplicate Que Choisir or Stiftung Warentest campaigns (joint ICRT campaigns: count a shared test once)."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: consumerreports
+  name: Consumer Reports
+  url: https://www.consumerreports.org
+  kind: lab_test
+  categories: [all]
+  region: [us]
+  measures: "Non-profit lab tests, member reliability surveys, buying guides."
+  independence: independent
+  caveats: "Paywalled ratings. US models and prices; EU variants may differ. Consumer organisations may republish joint international (ICRT) test campaigns: count a shared test once."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: wirecutter
+  name: Wirecutter (New York Times)
+  url: https://www.nytimes.com/wirecutter/
+  kind: editorial_review
+  categories: [all]
+  region: [us]
+  measures: "Editorial testing and ranked recommendations with long-term notes."
+  independence: affiliate_funded
+  caveats: "Funded by affiliate commissions: pick lists favour products with affiliate programmes. Blocks automated fetching (403); use a browser tool. US market."
+  tier: B
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: dxomark
+  name: DXOMARK
+  url: https://www.dxomark.com
+  kind: lab_test
+  categories: [smartphone, camera, headphones, speaker, display]
+  region: [intl]
+  measures: "Standardised camera, display, audio and battery scores for phones and other devices."
+  independence: merchant_paid
+  caveats: "Has commercial relationships with manufacturers (consulting and certification), so it is tier C (signal only): treat scores as one signal and read sub-scores, not the headline number."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+# ---------------------------------------------------------------- user reviews
+- id: trustpilot
+  name: Trustpilot
+  url: https://www.trustpilot.com
+  search_url: https://fr.trustpilot.com/review/{domain}
+  kind: user_reviews
+  categories: [all]
+  region: [intl]
+  measures: "Shop and brand reviews (not product reviews), TrustScore, rating distribution, invited-vs-organic labels, company replies. Company pages follow the pattern /review/{domain}. A page gives rating, review count, star histogram, claimed or unclaimed profile, whether the company invites reviews (the French wording for no invitation is Aucune trace de demande d'avis), review dates, top themes and a list of comparable companies."
+  independence: merchant_paid
+  caveats: "Gameable: companies can invite only happy customers and pay for tools. Verified 2026-12-07: robots.txt says User-agent: * then Disallow: / (only named search bots allowed), and a plain request with an honest user agent returns 403 with a 'Verifying Connection' bot-check page. The JSON-LD route works only on HTML the user saved from their own browser or on a browser-pane read; the JSON-LD gives ratingValue and reviewCount only (histogram, claimed status and invitation data stay on the page). Tool: scripts/jsonld_probe/ (probe.py --html on the saved page). Readable with a browser tool (verified 2026-12-06): wait for the interstitial to finish by itself and do not bypass any challenge. URL pattern https://fr.trustpilot.com/review/{domain}, with the domain exactly as Trustpilot lists it (for example www.dreametech.com). Shop-level: use for D4 and D5, never D6. Apply references/trust-assessment.md before using any number. Preferred route when the user has an API key (name of its variable in the profile, never the value): the official public API, base https://api.trustpilot.com/v1, header apikey, GET /business-units/find?name=<domain> then GET /business-units/{id}, which return displayName, country, numberOfReviews (total, usedForTrustScoreCalculation, oneStar to fiveStars) and score (trustScore, stars); endpoint list read on developers.trustpilot.com 2026-12-07, calls not tested. Fallback order and third-party scrapers: see Trustpilot access routes in references/trust-assessment.md."
+  tier: C
+  last_checked: 2026-12-07
+  status: degraded
+
+- id: avisverifies
+  name: Avis Verifies
+  url: https://www.avis-verifies.com
+  kind: user_reviews
+  categories: [all]
+  region: [fr, eu]
+  measures: "Purchase-linked customer reviews collected for merchants and displayed on their sites; certified collection process."
+  independence: merchant_paid
+  caveats: "Commissioned and configured by the merchant being reviewed: collection and display are merchant-controlled. Shop-level: use for D4 and D5, never D6. Treat as a weak signal."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+- id: retailer-product-reviews
+  name: Retailer product reviews (generic entry)
+  url: https://www.fnac.com
+  kind: user_reviews
+  categories: [all]
+  region: [fr, eu, intl]
+  measures: "Product-level reviews on retailer pages (Fnac, Darty, Boulanger, LDLC, Amazon verified purchase) and owner threads: the raw material for D6 once the integrity test passes."
+  independence: merchant_paid
+  caveats: "Generic entry, no single URL (fnac.com is only an example retailer; it answered 403 to a scripted fetch on 2026-12-06, and large retailers commonly block bots). Collected and displayed by the merchant; platforms fed by the same invitation service count as one. Product-level only, never shop-level (see references/trust-assessment.md, section B)."
+  tier: C
+  last_checked: 2026-12-06
+  status: degraded
+
+# ---------------------------------------------------------------- registries / insolvency
+- id: pappers
+  name: Pappers
+  url: https://www.pappers.fr
+  kind: company_registry
+  categories: [all]
+  region: [fr]
+  measures: "French company data: legal form, creation date, address, officers, filed accounts, legal announcements."
+  independence: independent
+  caveats: "Aggregates official data; some documents and exports are paid. Blocks plain scripted requests (403): use a browser tool or the official registry. Mirrors the RCS/INSEE record: count it once with the other French registry sites."
+  tier: A
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: annuaire-entreprises
+  name: Annuaire des Entreprises
+  url: https://annuaire-entreprises.data.gouv.fr
+  kind: company_registry
+  categories: [all]
+  region: [fr]
+  measures: "Official French public registry front-end: SIREN/SIRET, legal status, creation date, address, officers, links to filings."
+  independence: government
+  caveats: "Official but sometimes slow to reflect recent changes. Readable with the standard fetch tool; some plain scripted requests get 403. Same underlying record as Pappers and Societe.com: count once."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: societecom
+  name: Societe.com
+  url: https://www.societe.com
+  kind: company_registry
+  categories: [all]
+  region: [fr]
+  measures: "French company sheets: age, address, officers, financial summaries, legal announcements."
+  independence: ad_funded
+  caveats: "Free tier is limited and ad-funded; cross-check key facts against the official registry. Mirrors the RCS/INSEE record: count it once with the other French registry sites."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: bodacc
+  name: BODACC
+  url: https://www.bodacc.fr
+  kind: insolvency
+  categories: [all]
+  region: [fr]
+  measures: "Official French bulletin of civil and commercial announcements: insolvency proceedings, sales, registrations, accounts filings."
+  independence: government
+  caveats: "Search by SIREN or company name; announcements lag the court decision by days."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: opencorporates
+  name: OpenCorporates
+  url: https://opencorporates.com
+  kind: company_registry
+  categories: [all]
+  region: [intl]
+  measures: "Aggregates official company registers worldwide: existence, incorporation date, status, officers where public."
+  independence: independent
+  caveats: "Coverage and freshness vary by jurisdiction; some data needs an account or paid API."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: companieshouse
+  name: UK Companies House
+  url: https://find-and-update.company-information.service.gov.uk
+  kind: company_registry
+  categories: [all]
+  region: [uk]
+  measures: "Official UK register: incorporation date, status, officers, filed accounts, charges, insolvency notices."
+  independence: government
+  caveats: "UK entities only."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: vies
+  name: EU VIES VAT number check
+  url: https://ec.europa.eu/taxation_customs/vies/
+  kind: company_registry
+  categories: [all]
+  region: [eu]
+  measures: "Confirms a VAT number is valid and registered in an EU member state, sometimes with name and address."
+  independence: government
+  caveats: "Confirms registration only, not quality or solvency. Some member states hide name and address. Single-page app: a plain fetch returns only the title, so use a browser."
+  tier: A
+  last_checked: 2026-12-06
+  status: degraded
+
+# ---------------------------------------------------------------- domain / merchant
+- id: icann-lookup
+  name: ICANN Lookup (RDAP)
+  url: https://lookup.icann.org
+  kind: domain_history
+  categories: [all]
+  region: [intl]
+  measures: "Domain registration date, registrar and status via RDAP."
+  independence: independent
+  caveats: "JS app: a plain fetch returns only the title, so use a browser. Registrant identity is usually redacted; creation date is the useful field. A recent domain is a signal, not proof of a scam."
+  tier: A
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: wayback
+  name: Wayback Machine
+  url: https://web.archive.org
+  search_url: https://web.archive.org/web/*/{domain}
+  kind: domain_history
+  categories: [all]
+  region: [intl]
+  measures: "Archived snapshots: first capture date and how the site and its claims changed over time."
+  independence: independent
+  caveats: "Capture coverage is uneven; a missing capture does not prove a young site."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: scamadviser
+  name: ScamAdviser
+  url: https://www.scamadviser.com
+  kind: merchant_check
+  categories: [all]
+  region: [intl]
+  measures: "Automated trust score for a website from domain age, hosting, and reports."
+  independence: ad_funded
+  caveats: "Automated heuristics with false positives and negatives. Signal only: never decides alone."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+- id: ecc-france
+  name: European Consumer Centre France
+  url: https://www.europe-consommateurs.eu
+  kind: consumer_help
+  categories: [all]
+  region: [fr, eu]
+  measures: "Guidance on cross-border purchases, consumer rights and dispute resolution inside the EU."
+  independence: government
+  caveats: "Rights and procedures information, not a merchant database."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: signalconso
+  name: SignalConso
+  url: https://signal.conso.gouv.fr
+  kind: consumer_help
+  categories: [all]
+  region: [fr]
+  measures: "Official French platform where consumers report problems with a business; reports are forwarded to the company and to DGCCRF."
+  independence: government
+  caveats: "Mainly for filing reports; public per-company data is limited, so it is a place to point the user to, not a research database."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+# ---------------------------------------------------------------- recalls
+- id: rappelconso
+  name: RappelConso
+  url: https://rappel.conso.gouv.fr
+  search_url: https://tabular-api.data.gouv.fr/api/resources/5a4e7174-657c-4920-af1f-3440a996837c/data/?marque_produit__contains={query}
+  kind: recall
+  categories: [all]
+  region: [fr]
+  measures: "Official French database of product recalls, including non-food items."
+  independence: government
+  caveats: "Includes food by default; filter on the category. Only covers products sold in France. The home page (latest recalls) is readable, but the site has no verified search URL (guessed /recherche and /rechercher return 404). Verified search route (2026-12-06): the open dataset (RappelConso V2, https://www.data.gouv.fr/datasets/rappelconso-v2-rappels-de-produits) through the tabular API, resource id 5a4e7174-657c-4920-af1f-3440a996837c, with a lowercase substring filter, for example https://tabular-api.data.gouv.fr/api/resources/5a4e7174-657c-4920-af1f-3440a996837c/data/?marque_produit__contains=<brand> (a brand with no recall returns an empty data list; the same filter pattern works on modeles_ou_references and informations_complementaires). Search all three fields: a brand name can be absent from the brand column. The dataset's last entry date bounds what ABSENT means: it was 2026-11-27 when read on 2026-12-06 (sort by date_publication descending, page_size=1); state the date seen in the report. The API host data.economie.gouv.fr/api is robots-blocked for autonomous fetching; a dataviz page is at https://data.economie.gouv.fr/pages/rappel-conso-v2/."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: safetygate
+  name: EU Safety Gate
+  url: https://ec.europa.eu/safety-gate-alerts
+  kind: recall
+  categories: [all]
+  region: [eu]
+  measures: "EU rapid alert system for dangerous non-food products, with risk descriptions and measures taken."
+  independence: government
+  caveats: "Single-page app: a plain fetch returns only the title; use a browser and the in-site search. Absence of an alert is not a safety guarantee."
+  tier: A
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: cpsc
+  name: US CPSC Recalls
+  url: https://www.cpsc.gov/Recalls
+  kind: recall
+  categories: [all]
+  region: [us]
+  measures: "US Consumer Product Safety Commission recalls and safety warnings."
+  independence: government
+  caveats: "US market, but many global brands appear here first. Readable with the standard fetch tool; some plain scripted requests get 403."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+# ---------------------------------------------------------------- repairability / energy
+- id: ifixit
+  name: iFixit
+  url: https://www.ifixit.com
+  kind: repairability
+  categories: [smartphone, laptop, tablet, console, appliance, headphones]
+  region: [intl]
+  measures: "Teardowns, repairability scores for phones, laptops and tablets, repair guides, spare parts."
+  independence: independent
+  caveats: "Sells parts (commercial interest in repair). Scores cover mostly popular consumer electronics; many models are missing."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: fr-indice-reparabilite
+  name: French repairability and durability index (Ministry of Ecological Transition)
+  url: https://www.ecologie.gouv.fr/politiques-publiques/indice-reparabilite
+  kind: repairability
+  categories: [laptop, lawn-mower, dishwasher, vacuum, pressure-washer, tv, washing-machine]
+  region: [fr]
+  measures: "Official explanation of the 0-10 repairability index (laptops, lawn mowers, dishwashers, vacuums, pressure washers) and of the durability index that replaced it for TVs (January 2025) and washing machines (April 2025)."
+  independence: government
+  caveats: "Declared by the manufacturer; counts as the manufacturer's declaration. This page is the policy explanation only, with no per-model lookup; display of the score near the price is mandatory in France, so read the score on the product sheet or retailer page and record it as declared. A per-model listing exists on https://www.indicereparabilite.fr (product cards with brand, model reference and calculation date; its search behaviour was not verified). The set of categories changes over time: re-read the page for the current list. A companion site, https://www.indicereparabilite.fr, also resolves and describes the scheme."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: eprel
+  name: EPREL (EU product database for energy labelling)
+  url: https://eprel.ec.europa.eu
+  kind: energy_label
+  categories: [tv, washing-machine, dishwasher, fridge, dryer, lighting, smartphone, tablet]
+  region: [eu]
+  measures: "Official energy labels and technical data sheets by model, including declared energy use, noise and, for phones and tablets, durability and repairability class."
+  independence: government
+  caveats: "Declared by the manufacturer; counts as the manufacturer's declaration, not as an independent source (the registry is official, so what was DECLARED is reliable). A plain fetch returns only a loading shell: use a browser and search by exact model identifier."
+  tier: B
+  last_checked: 2026-12-06
+  status: degraded
+
+# ---------------------------------------------------------------- software / security / privacy
+- id: endoflife
+  name: endoflife.date
+  url: https://endoflife.date
+  search_url: https://endoflife.date/{product}
+  kind: software_lifecycle
+  categories: [smartphone, laptop, router, smart-home, os, software-backed-devices]
+  region: [intl]
+  measures: "Release dates and end-of-life or end-of-support dates for operating systems, firmware lines and many products."
+  independence: community
+  caveats: "Community-maintained and focused on software products; many consumer devices are missing. Always compare with the vendor's own statement."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: nvd
+  name: NVD (US National Vulnerability Database)
+  url: https://nvd.nist.gov
+  kind: vulnerability
+  categories: [router, smart-home, smartphone, laptop, software-backed-devices]
+  region: [intl]
+  measures: "CVE records with severity scores, affected products and references."
+  independence: government
+  caveats: "Product naming is inconsistent: search vendor and product variants. Enrichment can lag."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: cve
+  name: CVE Program
+  url: https://www.cve.org
+  kind: vulnerability
+  categories: [router, smart-home, smartphone, laptop, software-backed-devices]
+  region: [intl]
+  measures: "Authoritative CVE identifier records and publication dates, useful to measure vendor patch latency."
+  independence: government
+  caveats: "Records are brief; combine with vendor advisories for patch dates."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: mozilla-pni
+  name: Mozilla Privacy Not Included (now Nothing Personal)
+  url: https://www.mozillafoundation.org/en/privacynotincluded/
+  kind: privacy
+  categories: [smart-home, wearable, car, app, software-backed-devices]
+  region: [intl]
+  measures: "Archived privacy and security reviews of connected products; the programme has moved to product reviews in the Nothing Personal magazine."
+  independence: independent
+  caveats: "The original guide is archived: reviews reflect the product at publication date only (check it) and must not be treated as current. The 2017-onward archive may still help to spot long-standing issues."
+  tier: B
+  last_checked: 2026-12-06
+  status: degraded
+
+# ---------------------------------------------------------------- price history
+- id: keepa
+  name: Keepa
+  url: https://keepa.com
+  kind: price_history
+  categories: [all]
+  region: [intl]
+  measures: "Amazon price history charts across several Amazon marketplaces, including marketplace seller offers."
+  independence: independent
+  caveats: "Amazon only; a plain fetch returns only the title (JS app); the full feature set is paid. Shows list-price games and frequent fake discounts."
+  tier: B
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: camelcamelcamel
+  name: camelcamelcamel
+  url: https://camelcamelcamel.com
+  kind: price_history
+  categories: [all]
+  region: [us, uk, de, fr]
+  measures: "Free Amazon price history and price drop alerts."
+  independence: affiliate_funded
+  caveats: "Amazon only, affiliate-funded. Blocks plain scripted requests (403): use a browser tool."
+  tier: B
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: idealo
+  name: idealo
+  url: https://www.idealo.fr
+  kind: price_history
+  categories: [all]
+  region: [fr, eu]
+  measures: "Price comparison across French retailers with price history graphs per product."
+  independence: ad_funded
+  caveats: "Retailers pay for placement; results may omit non-partner shops. Its robots.txt forbids autonomous fetching and scripted requests get 403: use a browser tool or ask the user."
+  tier: B
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: ledenicheur
+  name: LeDenicheur
+  url: https://ledenicheur.fr
+  kind: price_history
+  categories: [all]
+  region: [fr]
+  measures: "French price comparison with price history per product."
+  independence: ad_funded
+  caveats: "Retailer-funded; partner shops only. WebFetch gets 403; the home page is readable with another fetch tool, but robots.txt disallows /search, so there is no usable search_url. Product pages (/p/...) are untested: use a browser tool or the user's browser."
+  tier: B
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: dealabs
+  name: Dealabs
+  url: https://www.dealabs.com
+  kind: price_history
+  categories: [all]
+  region: [fr]
+  measures: "Community-posted deals with votes and comments; useful to see whether a price is a real low."
+  independence: community
+  caveats: "Self-reported deals, some promoted; temperature votes can be gamed. Signal only. Search is JavaScript (no results in fetched HTML); individual deal pages are readable but often undated and expired."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+# ---------------------------------------------------------------- community
+- id: reddit
+  name: Reddit
+  url: https://www.reddit.com
+  kind: community
+  categories: [all]
+  region: [intl]
+  measures: "Owner experience threads by product subreddit (for example r/BuyItForLife for durability reports)."
+  independence: community
+  caveats: "Anecdotal, vulnerable to astroturfing and survivorship bias; use to discover failure themes, then verify elsewhere."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+- id: hardwarefr-forum
+  name: HardWare.fr forum
+  url: https://forum.hardware.fr
+  kind: community
+  categories: [laptop, pc-components, smartphone, tv, network]
+  region: [fr]
+  measures: "French enthusiast forum with long owner threads and purchase advice."
+  independence: community
+  caveats: "Anecdotal, enthusiast-biased."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+# ---------------------------------------------------------------- added during verification
+- id: longuevieauxobjets
+  name: Longue vie aux objets
+  url: https://longuevieauxobjets.gouv.fr/
+  kind: repairability
+  categories: [all]
+  region: [fr]
+  measures: "Government directory of repairers and repair tutorials; useful to check whether local repair exists for a brand or product type."
+  independence: government
+  caveats: "A directory, not a product score."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+# ---------------------------------------------------------------- added in the fix pass (fetch-verified 2026-12-06)
+- id: legifrance
+  name: Legifrance
+  url: https://www.legifrance.gouv.fr
+  kind: legislation
+  categories: [all]
+  region: [fr]
+  measures: "Official French law: consumer code, Journal officiel, decrees, case law. Use it wherever a file says to verify current law."
+  independence: government
+  caveats: "Home page readable with the standard fetch tool (one plain scripted fetch got 403); article-level pages may need a browser. Text of law, not legal advice."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: eurlex
+  name: EUR-Lex
+  url: https://eur-lex.europa.eu
+  kind: legislation
+  categories: [all]
+  region: [eu]
+  measures: "Official EU law: directives and regulations (ecodesign, consumer rights, goods with digital elements)."
+  independence: government
+  caveats: "The standard fetch returned an empty page: read it in a browser or ask the user. Text of law, not legal advice."
+  tier: A
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: dgccrf
+  name: DGCCRF
+  url: https://www.economie.gouv.fr/dgccrf
+  kind: enforcement
+  categories: [all]
+  region: [fr]
+  measures: "French consumer protection and fraud authority: consumer guidance, enforcement news, practical sheets on consumer rights and online purchases."
+  independence: government
+  caveats: "Guidance and enforcement news; not a per-merchant database."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: cisa-kev
+  name: CISA Known Exploited Vulnerabilities catalog
+  url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  kind: vulnerability
+  categories: [router, smart-home, smartphone, laptop, software-backed-devices]
+  region: [intl]
+  measures: "Catalog of vulnerabilities with evidence of active exploitation, with vendor, product and remediation due date: the check for the actively-exploited flag."
+  independence: government
+  caveats: "Lists only vulnerabilities CISA has confirmed as exploited; absence does not mean safe. Biased towards products used by US federal agencies."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: cnil-sanctions
+  name: CNIL sanctions
+  url: https://www.cnil.fr/fr/les-sanctions-prononcees-par-la-cnil
+  kind: enforcement
+  categories: [smart-home, wearable, smartphone, software-backed-devices]
+  region: [fr, eu]
+  measures: "Sanctions issued by the French data protection authority (restricted committee), a regulator track record for data collection and privacy."
+  independence: government
+  caveats: "French authority: other EU regulators may lead for a vendor established elsewhere. Long page (sanctions list since 2016)."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: fnacdarty-barometer
+  name: Fnac Darty after-sales service barometer
+  url: https://www.fnacdarty.com/en/fnac-darty-publishes-the-9th-edition-of-its-after-sales-service-barometer/
+  kind: repairability
+  categories: [appliance, tv, laptop, smartphone]
+  region: [fr]
+  measures: "Annual barometer built from the retailer's own repair data: durability score by product category and average age of repaired products."
+  independence: merchant_paid
+  caveats: "Published by a retailer group (merchant-controlled, one repair channel): signal only. URL is the 9th-edition press release (2026); look for the latest edition on the same site."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+- id: adac
+  name: ADAC tests
+  url: https://www.adac.de
+  kind: lab_test
+  categories: [car-accessories, tyres, child-seat, bike-helmet, ebike]
+  region: [de, eu]
+  measures: "Tests by the German automobile club: tyres, child seats, helmets, e-bikes and car accessories, with published results."
+  independence: independent
+  caveats: "In German; narrow category coverage (mobility). Full results may be partly paywalled. Home page confirmed readable with the standard fetch tool."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+- id: geizhals
+  name: Geizhals
+  url: https://geizhals.eu
+  kind: price_history
+  categories: [all]
+  region: [de, eu]
+  measures: "Price comparison portal with recent price changes and price history per product, strong on electronics."
+  independence: ad_funded
+  caveats: "Retailer-funded; partner shops only. Home page confirmed readable; per-product history pages not fetch-verified."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: northdata
+  name: North Data
+  url: https://www.northdata.com
+  kind: company_registry
+  categories: [all]
+  region: [eu, de, fr, uk]
+  measures: "Free European company search engine covering 27 countries (registries, officers, filings) as stated by the site."
+  independence: independent
+  caveats: "Commercial aggregator of official registers: count it once with the underlying register. Coverage and freshness vary by country."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: ejustice-business-registers
+  name: e-Justice EU business registers search
+  url: https://e-justice.europa.eu/489/EN/business_registers__search_for_a_company_in_the_eu
+  kind: company_registry
+  categories: [all]
+  region: [eu]
+  measures: "Entry point to search companies in the business registers of EU countries, which are interconnected."
+  independence: government
+  caveats: "Gateway to national registers: data and fees depend on the country; read each national register's own result."
+  tier: A
+  last_checked: 2026-12-06
+  status: ok
+
+# ---------------------------------------------------------------- added in fix pass 2 (fetch-verified 2026-12-06)
+- id: lavelab
+  name: Lavelab
+  url: https://lavelab.com
+  kind: lab_test
+  categories: [robot-vacuum, vacuum, fan]
+  region: [fr]
+  measures: "French tests with a published protocol and measured values (for robot vacuums: pickup in percent on hard floor and carpet, mopping out of 5, noise in dB at 1 m)."
+  independence: affiliate_funded
+  caveats: "Affiliate links, no disclosure seen on the pages read: treat as affiliate_funded. Raw measurements without a category median: pre-declare numeric thresholds (see D2 in references/scorecard.md). Home page and test pages readable by plain fetch. Before concluding that no test exists, search the lab's own sitemap: https://lavelab.com/tests-sitemap.xml lists every test URL (fetch-verified 2026-12-06; large, read it in parts with start_index; it includes translated /es/ and /it/ pages). The tests index https://lavelab.com/tests/ is filterable by category and shows 141 articles (2026-12-06). Extraction note (from the second robot-vacuum test run, not re-verified in the third fix pass): read the measured values in the 'Performances' section tables headed 'QUANTITE / RESULTAT'; the protocol differs per category and sometimes per test (for example beads and salt versus coffee and rice for pickup), so record the protocol with each value and compare it with the declared one."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: labomaison
+  name: Labo Maison
+  url: https://labomaison.com
+  kind: editorial_review
+  categories: [appliance, vacuum, robot-vacuum, tv]
+  region: [fr]
+  measures: "French editorial tests and comparisons for household products, with some measured values such as noise."
+  independence: affiliate_funded
+  caveats: "Affiliate-funded (affiliate widgets). WebFetch got 403 but the mcp fetch tool reads it. Editorial: D2 without a lab measurement is capped at 2."
+  tier: B
+  last_checked: 2026-12-06
+  status: ok
+
+- id: electrodepot
+  name: Electro Depot
+  url: https://www.electrodepot.fr
+  kind: merchant_check
+  categories: [appliance, vacuum, robot-vacuum, tv]
+  region: [fr]
+  measures: "Readable French retailer pages: dated prices, review counts and averages, repairability index (manufacturer-declared), legal manufacturer identity, warranty terms."
+  independence: merchant_paid
+  caveats: "Merchant-collected reviews (count and average, usually no histogram: INCONCLUSIVE for the D6 test, see trust-assessment.md section B); tier C for reviews. Useful for dated prices and declared data. Stocks a limited set of brands: do not let its range define the candidate set alone."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+- id: boulanger
+  name: Boulanger
+  url: https://www.boulanger.com
+  kind: merchant_check
+  categories: [appliance, vacuum, robot-vacuum, tv]
+  region: [fr]
+  measures: "French retailer listing and product pages: dated prices, stock, specifications, merchant-collected review counts. Hosts both its own sales and marketplace third-party sellers."
+  independence: merchant_paid
+  caveats: "Fetch-tested 2026-12-06: the listing https://www.boulanger.com/c/aspirateur-robot returned only editorial text (no offers) and the home page returned an error to the fetch tool, so product data was not confirmed here: try a browser pane or ask the user. Product pages (ref/ pages) were not fetch-verified. To tell 'sold by Boulanger' from a marketplace third party, read the seller line on the product page: a third-party seller shows its own name or handle; then use the seller page route in references/trust-assessment.md, section C. Merchant-collected reviews: tier C. Marketplace prices can be several times the retailer's own price for the same model."
+  tier: C
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: ecovacs-fr-shop
+  name: Ecovacs France shop (brand shop)
+  url: https://www.ecovacs.com/fr
+  kind: merchant_check
+  categories: [robot-vacuum, vacuum]
+  region: [fr]
+  measures: "Brand shop pages: specifications, prices and warranty terms as claimed by the brand, with the brand's own sale terms."
+  independence: merchant_paid
+  caveats: "Brand claims only: they never raise a score (see the evidence floor in references/scorecard.md). The home page was readable by the fetch tool on 2026-12-06; product pages and delivery costs were not fetch-verified. The brand is the seller here: assess D4 and D5 separately, both can read the same Trustpilot page (say so)."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok
+
+- id: roborock-fr-shop
+  name: Roborock France shop (brand shop)
+  url: https://fr.roborock.com
+  kind: merchant_check
+  categories: [robot-vacuum, vacuum]
+  region: [fr]
+  measures: "Brand shop pages: specifications, prices and warranty terms as claimed by the brand, with the brand's own sale terms."
+  independence: merchant_paid
+  caveats: "Brand claims only: they never raise a score. Fetch-tested 2026-12-06: the home page returned an unrendered template (promotion widgets, no product data) and a collection page returned 429, so use a browser pane or ask the user. The brand is the seller here: assess D4 and D5 separately."
+  tier: C
+  last_checked: 2026-12-06
+  status: degraded
+
+- id: taenk
+  name: Forbrugerradet Taenk
+  url: https://www.taenk.dk
+  kind: lab_test
+  categories: [all]
+  region: [eu]
+  measures: "Danish consumer-organisation tests (ICRT member): scores and comparisons for many household and electronic products."
+  independence: independent
+  caveats: "Tests and scores are behind a membership login; the free pages show only that tests exist. Member of ICRT: a joint campaign counts once with Que Choisir, Test-Achats and others. Danish language."
+  tier: A
+  last_checked: 2026-12-06
+  status: paywalled
+
+- id: wikipedia
+  name: Wikipedia
+  url: https://www.wikipedia.org
+  kind: community
+  categories: [all]
+  region: [intl]
+  measures: "Company founding dates, ownership structure and publicly reported controversies, for brands that have an article."
+  independence: community
+  caveats: "Use only for founding dates, ownership and controversies, and always cross-check on a registry or a primary source (articles can disagree with each other on dates). Never a score source."
+  tier: C
+  last_checked: 2026-12-06
+  status: ok

@@ -1,0 +1,15 @@
+{
+  "name": "gh-common-skills",
+  "owner": {
+    "name": "guilhemheinrich"
+  },
+  "description": "Shared, general-purpose skills for Claude Code, one plugin per skill.",
+  "plugins": [
+    {
+      "name": "purchase-research",
+      "source": "./plugins/purchase-research",
+      "description": "Strict, repeatable method for researching a purchase on the web. Compares products with the same fixed scorecard every time, explains what justifies each price increase (price ladder), and assesses brand and seller trust with review-integrity checks. Never trusts marketing claims or a single source. Use when the user asks \"which X should I buy\", \"compare products\", \"is it worth the price\", \"best X under N\", \"quel X acheter\", \"comparatif\", \"ça vaut le coup\", \"pourquoi c'est plus cher\", \"est-ce fiable ce site / cette marque\", \"recherche avant achat\", or wants a buying decision backed by evidence.",
+      "version": "0.1.1"
+    }
+  ]
+}

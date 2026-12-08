@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Rapport d'achat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* TOKENS (named). ink: text. paper: page background. surface: panels. rule: hairlines. accent: petrol, links and rail nodes only.
+   Fonts: --f-display Barlow Semi Condensed (headings, rail figures), --f-body IBM Plex Sans, --f-mono IBM Plex Mono (numbers, ids).
+   Semantic colours (good / warn / crit / unk) are separate from the accent and only ever mean a verdict or a state.
+   LAYOUT: one left-aligned column (max 1120px); verdict strip 4-up; price ladder full width (vertical timeline under 860px);
+   trust 2-up; wide tables scroll inside their own .scroll container, never the body. */
+:root{
+  color-scheme: light;
+  --ink:#14202B; --ink-2:#41505D; --ink-3:#5A6773;
+  --paper:#EEF1F3; --surface:#FFFFFF; --rule:#CBD3D9; --rule-soft:#E0E6EA;
+  --accent:#0B5D6E; --accent-bg:#D8EAEE;
+  --good:#1B7348; --good-bg:#DDF0E4;
+  --warn:#8F5200; --warn-bg:#F8E9CC;
+  --crit:#AE2B25; --crit-bg:#F7DAD7;
+  --unk:#566370; --unk-bg:#E3E8EC;
+  --s0-bg:#F3C9C4; --s0-fg:#6B1A14; --s1-bg:#F7DDB8; --s1-fg:#5C3A00; --s2-bg:#E4E3B8; --s2-fg:#3A3A00;
+  --s3-bg:#BFE0C8; --s3-fg:#0F4126; --s4-bg:#8FCDA4; --s4-fg:#0A3320;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ink:#E7EEF2; --ink-2:#B4C1CB; --ink-3:#93A3AF;
+    --paper:#0E161C; --surface:#15202A; --rule:#2B3A47; --rule-soft:#1F2C37;
+    --accent:#62B9CC; --accent-bg:#17353F;
+    --good:#63C892; --good-bg:#14352A;
+    --warn:#E5AB52; --warn-bg:#3B2D12;
+    --crit:#F2918A; --crit-bg:#431D1B;
+    --unk:#98A8B4; --unk-bg:#222F3A;
+    --s0-bg:#5A2420; --s0-fg:#FFD9D5; --s1-bg:#5A4012; --s1-fg:#FFE6C0; --s2-bg:#4A4A1C; --s2-fg:#F1F0C6;
+    --s3-bg:#1F5236; --s3-fg:#CFEFD9; --s4-bg:#2B7A4F; --s4-fg:#E6FAEE;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ink:#E7EEF2; --ink-2:#B4C1CB; --ink-3:#93A3AF;
+  --paper:#0E161C; --surface:#15202A; --rule:#2B3A47; --rule-soft:#1F2C37;
+  --accent:#62B9CC; --accent-bg:#17353F;
+  --good:#63C892; --good-bg:#14352A;
+  --warn:#E5AB52; --warn-bg:#3B2D12;
+  --crit:#F2918A; --crit-bg:#431D1B;
+  --unk:#98A8B4; --unk-bg:#222F3A;
+  --s0-bg:#5A2420; --s0-fg:#FFD9D5; --s1-bg:#5A4012; --s1-fg:#FFE6C0; --s2-bg:#4A4A1C; --s2-fg:#F1F0C6;
+  --s3-bg:#1F5236; --s3-fg:#CFEFD9; --s4-bg:#2B7A4F; --s4-fg:#E6FAEE;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--f-body);font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0 0 .5em}
+ul,ol{margin:0;padding-left:1.15em}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sid{font-family:var(--f-mono);font-size:.82em;white-space:nowrap}
+.sid-missing{color:var(--crit);text-decoration:underline wavy}
+.sids{color:var(--ink-3)}
+.sids::before{content:"[";color:var(--ink-3)} .sids::after{content:"]";color:var(--ink-3)}
+.scroll{overflow-x:auto;border:1px solid var(--rule);background:var(--surface);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule-soft);text-align:left;vertical-align:top}
+thead th{font-family:var(--f-display);font-weight:600;font-size:.92rem;border-bottom:2px solid var(--ink);background:var(--surface);white-space:nowrap}
+tbody th{font-weight:600}
+td.r,th.r{text-align:right}
+
+/* masthead */
+.masthead{padding:28px 0 8px;border-bottom:3px solid var(--ink)}
+.kicker{font:500 .78rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+h1{font-weight:700;font-size:clamp(1.35rem,2.6vw,2rem);max-width:64ch;letter-spacing:-.005em}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin:16px 0 0;padding:0}
+.facts div{min-width:0}
+.facts dt{font:500 .7rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.facts dd{margin:3px 0 0;font-weight:500}
+.conf{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:18px 0 0;align-items:start}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border:2px solid var(--ink);font:600 .92rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;background:var(--surface);white-space:nowrap}
+.pill .seg{display:inline-flex;gap:2px}
+.pill .seg i{width:9px;height:14px;background:var(--rule);display:block}
+.pill.low{border-color:var(--crit);color:var(--crit)} .pill.low .seg i.on{background:var(--crit)}
+.pill.medium{border-color:var(--warn);color:var(--warn)} .pill.medium .seg i.on{background:var(--warn)}
+.pill.high{border-color:var(--good);color:var(--good)} .pill.high .seg i.on{background:var(--good)}
+.conf ul{font-size:.88rem;color:var(--ink-2)}
+.conf .cov{grid-column:1/-1;font-size:.86rem;color:var(--ink-2);border-left:3px solid var(--rule);padding-left:10px}
+.notice{margin:18px 0 0;padding:10px 14px;border:2px solid var(--warn);background:var(--warn-bg);font-size:.92rem}
+.notice strong{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.04em;margin-right:8px}
+nav.toc{display:flex;gap:4px 16px;overflow-x:auto;white-space:nowrap;padding:12px 0 12px;font-size:.84rem}
+nav.toc a{color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent;padding-bottom:2px}
+nav.toc a:hover{border-bottom-color:var(--accent);color:var(--ink)}
+details.need{margin:6px 0 0;font-size:.9rem}
+details.need summary{cursor:pointer;font-weight:600;padding:4px 0}
+details.need ul{margin:4px 0 8px}
+
+/* sections */
+main{counter-reset:sec}
+section.sec{margin-top:40px;scroll-margin-top:8px}
+section.sec>h2{counter-increment:sec;display:flex;align-items:baseline;gap:12px;font-size:1.45rem;font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--rule);margin-bottom:16px}
+section.sec>h2::before{content:counter(sec,decimal-leading-zero);font:500 .8rem/1 var(--f-mono);color:var(--accent)}
+.lead{color:var(--ink-2);font-size:.9rem;margin:-6px 0 14px;max-width:80ch}
+
+/* chips */
+.chip{display:inline-block;padding:1px 7px;font:600 .74rem/1.45 var(--f-mono);letter-spacing:.02em;border:1px solid currentColor;white-space:nowrap}
+.k-good{color:var(--good);background:var(--good-bg)} .k-warn{color:var(--warn);background:var(--warn-bg)}
+.k-crit{color:var(--crit);background:var(--crit-bg)} .k-unk{color:var(--unk);background:var(--unk-bg);border-style:dashed}
+.k-accent{color:var(--accent);background:var(--accent-bg)} .k-plain{color:var(--ink-2);background:transparent}
+.k-present{color:var(--accent);background:var(--accent-bg)}
+.k-absent{color:var(--accent);background:transparent}
+.k-nc{color:var(--unk);border-style:dashed;background:repeating-linear-gradient(135deg,var(--unk-bg) 0 4px,transparent 4px 8px)}
+.tag{display:inline-block;padding:0 7px;border:1px solid var(--rule);font-size:.76rem;color:var(--ink-2);background:var(--surface);margin:2px 4px 2px 0}
+
+/* verdict strip */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.vcard{background:var(--surface);border:1px solid var(--rule);border-top:6px solid var(--c);padding:12px 14px 14px;min-width:0}
+.vcard h3{font-size:.95rem;text-transform:uppercase;letter-spacing:.05em;color:var(--c);margin-bottom:8px}
+.vcard.good{--c:var(--good)} .vcard.accent{--c:var(--accent)} .vcard.crit{--c:var(--crit)} .vcard.warn{--c:var(--warn)}
+.vi+.vi{margin-top:10px;padding-top:10px;border-top:1px dashed var(--rule)}
+.vi b{display:block;font:600 1.12rem/1.2 var(--f-display)}
+.vi .offer{font-size:.84rem;color:var(--ink-2);margin:2px 0 4px}
+.vi p{font-size:.88rem;margin:0}
+.vi .confirm{font-size:.84rem;color:var(--warn);margin-top:4px}
+
+/* ladder */
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;color:var(--ink-2);margin:0 0 10px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend .sw{display:inline-block;width:34px;height:0;border-top:5px solid var(--c)}
+.sw.v-justified{--c:var(--good)} .sw.v-partly{--c:var(--warn);border-top-style:dashed} .sw.v-not_justified{--c:var(--crit);border-top-style:dotted}
+.sw.v-not_demonstrated{--c:var(--unk);border-top-width:2px;border-top-style:dotted}
+.legend .nd{display:inline-block;width:12px;height:12px;border:2px solid var(--accent);border-radius:50%;background:var(--accent)}
+.legend .nd.cond{background:var(--surface);border-style:dashed}
+.legend .nd.dom{background:transparent;border-color:var(--unk);border-style:dotted;width:10px;height:10px}
+.rail-wrap{background:var(--surface);border:1px solid var(--rule);padding:6px 8px}
+svg.rail{display:block;width:100%;height:auto;font-family:var(--f-body)}
+svg.rail text{fill:var(--ink);font-size:14px}
+svg.rail .t-name{font-weight:600;font-family:var(--f-display);font-size:16px}
+svg.rail .t-price{font-family:var(--f-mono);font-size:13px;fill:var(--ink-2)}
+svg.rail .t-sub{font-size:12px;fill:var(--ink-3);font-style:italic}
+svg.rail .t-dom{fill:var(--ink-3)}
+svg.rail .tick{font-family:var(--f-mono);font-size:12px;fill:var(--ink-3)}
+svg.rail .axis{stroke:var(--ink-3);stroke-width:1.5}
+svg.rail .tk{stroke:var(--ink-3);stroke-width:1}
+svg.rail .ceil{stroke:var(--crit);stroke-width:2;stroke-dasharray:6 4}
+svg.rail .ceil-t{fill:var(--crit);font-weight:600;font-size:12px}
+svg.rail .tol{fill:url(#tolhatch)}
+svg.rail .hatch-line{stroke:var(--unk);opacity:.35}
+svg.rail .tol-t{fill:var(--ink-3);font-size:12px}
+svg.rail .conn{fill:none;stroke-width:7}
+svg.rail .conn.v-justified{stroke:var(--good)}
+svg.rail .conn.v-partly{stroke:var(--warn);stroke-dasharray:12 6}
+svg.rail .conn.v-not_justified{stroke:var(--crit);stroke-dasharray:1 9;stroke-linecap:round}
+svg.rail .conn.v-not_demonstrated{stroke:var(--unk);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+svg.rail .conn.v-none{stroke:var(--rule);stroke-width:3}
+svg.rail .delta{font-family:var(--f-mono);font-weight:500;font-size:13px}
+svg.rail .delta.v-justified{fill:var(--good)} svg.rail .delta.v-partly{fill:var(--warn)} svg.rail .delta.v-not_justified{fill:var(--crit)} svg.rail .delta.v-not_demonstrated,svg.rail .delta.v-none{fill:var(--unk)}
+svg.rail .vword{font-size:12px;font-weight:600}
+svg.rail .vword.v-justified{fill:var(--good)} svg.rail .vword.v-partly{fill:var(--warn)} svg.rail .vword.v-not_justified{fill:var(--crit)} svg.rail .vword.v-not_demonstrated{fill:var(--unk)}
+svg.rail .node circle{fill:var(--accent);stroke:var(--surface);stroke-width:3}
+svg.rail .node.cond circle{fill:var(--surface);stroke:var(--accent);stroke-width:3;stroke-dasharray:4 3}
+svg.rail .node.best circle{stroke:var(--ink);stroke-width:3}
+svg.rail .node{cursor:pointer}
+svg.rail .node:focus-visible{outline:none}
+svg.rail .node:focus-visible circle,svg.rail .node:hover circle{stroke:var(--ink);stroke-width:4}
+svg.rail .dom-guide{stroke:var(--unk);stroke-width:1;stroke-dasharray:2 4;opacity:.7}
+svg.rail .dom-dot{fill:none;stroke:var(--unk);stroke-width:2;stroke-dasharray:2 2}
+.timeline{display:none;list-style:none;padding:0;margin:0;background:var(--surface);border:1px solid var(--rule)}
+.timeline li{padding:0 12px}
+.t-node{padding-top:12px!important;padding-bottom:6px!important}
+.t-node button{all:unset;cursor:pointer;display:block;width:100%}
+.t-node button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.t-node .nm{font:600 1.05rem/1.2 var(--f-display)}
+.t-node .nm,.t-node .pr{display:block}
+.t-node .pr{font:500 .85rem var(--f-mono);color:var(--ink-2)}
+.t-node.cond .nm::after{content:" (" attr(data-cond) ")";font:italic 400 .78rem var(--f-body);color:var(--ink-3)}
+.pos{position:relative;height:8px;margin:8px 0 2px;background:var(--rule-soft)}
+.pos i{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--accent);left:var(--p)}
+.t-node.cond .pos i{background:var(--surface);border:2px dashed var(--accent)}
+.pos b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--crit);left:var(--q)}
+.t-link{border-left:7px solid var(--c);margin-left:18px;padding:8px 12px!important;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;background:transparent}
+.t-link.v-justified{--c:var(--good)} .t-link.v-partly{--c:var(--warn);border-left-style:dashed} .t-link.v-not_justified{--c:var(--crit);border-left-style:dotted} .t-link.v-not_demonstrated,.t-link.v-none{--c:var(--unk);border-left-width:3px;border-left-style:dotted}
+.t-link .d{font:600 .95rem var(--f-mono)} .t-link .w{font-size:.84rem;font-weight:600;color:var(--c)}
+.dominated{margin-top:12px;border:1px dashed var(--unk);padding:10px 14px;background:transparent}
+.dominated h3{font-size:.95rem;color:var(--ink-2);margin-bottom:6px}
+.dominated ul{list-style:none;padding:0}
+.dominated li{opacity:.78;margin:4px 0;font-size:.9rem}
+.dominated li b.struck{text-decoration:line-through;text-decoration-thickness:1px}
+.callout{margin-top:12px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--accent-bg);font-size:.9rem}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.steps{display:grid;gap:14px;margin-top:18px}
+.step{background:var(--surface);border:1px solid var(--rule);border-left:8px solid var(--c);padding:12px 14px;scroll-margin-top:12px}
+.step.v-justified{--c:var(--good)} .step.v-partly{--c:var(--warn)} .step.v-not_justified{--c:var(--crit)} .step.v-not_demonstrated{--c:var(--unk)}
+.step.flash{box-shadow:0 0 0 3px var(--accent)}
+.step:focus{outline:none}
+.step header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:8px}
+.step h3{font-size:1.1rem;flex:1 1 280px}
+.step h3 .n{font:500 .78rem var(--f-mono);color:var(--ink-3);margin-right:8px}
+.step .d{font:600 1rem var(--f-mono)}
+.buys{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.buys section{padding:8px 10px;font-size:.88rem;min-width:0}
+.buys h4{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.buys ul{list-style:none;padding:0}
+.buys li{margin:4px 0;padding-left:16px;position:relative}
+.buys li::before{position:absolute;left:0;font-family:var(--f-mono);font-weight:700}
+.b-gain{background:var(--good-bg);border-top:3px solid var(--good)} .b-gain h4{color:var(--good)} .b-gain li::before{content:"+";color:var(--good)}
+.b-loss{background:var(--crit-bg);border-top:3px solid var(--crit)} .b-loss h4{color:var(--crit)} .b-loss li::before{content:"\2212";color:var(--crit)}
+.b-claimed{border:1px dashed var(--unk);border-top:3px dashed var(--unk);background:repeating-linear-gradient(135deg,var(--unk-bg) 0 5px,transparent 5px 10px)} .b-claimed h4{color:var(--unk)} .b-claimed li::before{content:"?";color:var(--unk)}
+.step .foot{margin-top:8px;font-size:.88rem;color:var(--ink-2)}
+.unmeasured{margin-top:14px}
+.unmeasured h3{font-size:1rem;margin-bottom:4px}
+.unmeasured li{font-size:.88rem;margin:2px 0}
+
+/* scorecard */
+.tools{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:0 0 10px;font-size:.86rem}
+.tools label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.tools input{width:18px;height:18px;accent-color:var(--accent)}
+.scale{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+table.grid{min-width:760px}
+table.grid th[scope=row]{position:sticky;left:0;background:var(--surface);z-index:1;min-width:150px;border-right:1px solid var(--rule)}
+table.grid thead th:first-child{position:sticky;left:0;z-index:2}
+table.grid td{padding:4px;min-width:104px}
+table.grid th .sub{display:block;font:400 .74rem var(--f-mono);color:var(--ink-3);white-space:normal}
+.hide-extra .col-extra{display:none}
+.cell{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:5px 6px;text-align:center;border:2px solid transparent}
+.cell:hover{border-color:var(--ink-3)}
+.cell:focus-visible{outline:3px solid var(--accent);outline-offset:-1px}
+.cell.sel{border-color:var(--ink)}
+.score{display:inline-block;min-width:34px;padding:2px 6px;font:700 1.15rem/1.2 var(--f-mono);text-align:center}
+.s-0{background:var(--s0-bg);color:var(--s0-fg)} .s-1{background:var(--s1-bg);color:var(--s1-fg)} .s-2{background:var(--s2-bg);color:var(--s2-fg)}
+.s-3{background:var(--s3-bg);color:var(--s3-fg)} .s-4{background:var(--s4-bg);color:var(--s4-fg)}
+.s-u{color:var(--unk);border:1px dashed var(--unk);background:repeating-linear-gradient(135deg,var(--unk-bg) 0 4px,var(--surface) 4px 8px)}
+.cell .meta{display:block;font:400 .72rem/1.3 var(--f-mono);color:var(--ink-3);margin-top:2px}
+.cell .mean{font:400 .78rem var(--f-mono);color:var(--ink-2);margin-left:4px}
+.dock{margin-top:12px;border:1px solid var(--rule);border-left:6px solid var(--accent);background:var(--surface);padding:12px 14px;font-size:.9rem}
+.dock h3{font-size:1rem;margin-bottom:6px}
+.dock dl{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 8px}
+.dock dt{font:500 .68rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.dock dd{margin:0}
+.dock table{margin-top:6px}
+.dock .note-n{display:block;font-size:.8rem;color:var(--ink-2)}
+details.guide{margin:0 0 14px;border:1px solid var(--rule);background:var(--surface);font-size:.9rem}
+details.guide>summary{cursor:pointer;padding:8px 14px;font-weight:600;color:var(--accent)}
+details.guide>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+details.guide dl{margin:0;padding:0 14px 10px;display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 16px;max-width:90ch}
+details.guide dt{font-weight:700}
+details.guide dd{margin:0;color:var(--ink-2)}
+details.guide dd ul{margin:4px 0 0;padding-left:18px}
+@media (max-width:560px){details.guide dl{grid-template-columns:1fr;gap:2px}details.guide dd{margin-bottom:8px}}
+
+/* offers */
+.spread{margin-top:10px;padding:10px 14px;border:1px solid var(--rule);background:var(--surface);font-size:.9rem}
+tr.alt td{color:var(--ink-2);background:var(--paper);font-size:.86rem}
+tr.alt td:first-child{padding-left:22px}
+tr.inel td{color:var(--ink-3)}
+/* best-price link and per-model Offers disclosure (same component everywhere a model is named) */
+.oblk{margin:4px 0 6px;font-size:.86rem;min-width:0}
+.oblk .on{display:block;font:600 .95rem var(--f-display)}
+.bp{display:inline-block;font-weight:600;color:var(--accent);overflow-wrap:anywhere}
+.bp.bp-nolink{color:var(--ink-2);font-weight:500}
+details.offers-pop{margin-top:4px}
+details.offers-pop>summary,.offers-btn{cursor:pointer;display:inline-block;padding:3px 10px;border:1px solid var(--accent);color:var(--accent);background:var(--surface);font:600 .8rem/1.4 var(--f-body);list-style:none}
+details.offers-pop>summary::-webkit-details-marker{display:none}
+details.offers-pop>summary::after,.offers-btn::after{content:" +"}
+details.offers-pop[open]>summary::after,.offers-btn[aria-expanded="true"]::after{content:" \2212"}
+details.offers-pop[open]>summary,.offers-btn[aria-expanded="true"]{background:var(--accent-bg)}
+.offer-list{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
+.oi{border:1px solid var(--rule);border-left:5px solid var(--rule);background:var(--surface);padding:6px 8px;font-size:.84rem;min-width:0;color:var(--ink)}
+.oi.ref{border-left-color:var(--good);background:var(--good-bg)}
+.oi.inel{border-style:dashed;background:var(--paper);color:var(--ink-3)}
+.oi .oi-main b{margin-right:6px}
+.oi .oi-meta,.oi .oi-elig{margin-top:2px;overflow-wrap:anywhere}
+.oi .oi-link{margin-top:4px;font-weight:600}
+.rail-offers{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px;list-style:none;padding:0}
+.rail-offers li{border-top:1px solid var(--rule);padding-top:4px;min-width:0}
+.t-node .oblk{padding:0 0 6px}
+.step-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 18px;margin:0 0 8px}
+.candwrap{display:block}
+.candwrap>.oblk{padding:0 2px}
+.odock{margin-top:12px}
+table.grid thead th{white-space:normal;min-width:150px}
+table.grid .gth{margin-top:4px;font-weight:400;font-size:.78rem;text-align:left}
+svg.rail a{cursor:pointer}
+svg.rail a text{fill:var(--accent);font-size:12px;font-weight:600;text-decoration:underline}
+svg.rail text.nolink{fill:var(--ink-3);font-size:12px}
+
+/* trust */
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cols2>div>h3{font-size:1.05rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-bottom:8px;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.ent{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:.88rem}
+.ent header{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:4px}
+.ent h4{font-size:1.05rem}
+.lv{display:inline-flex;gap:6px;align-items:center;font:600 .82rem var(--f-mono)}
+.lv .sq{display:inline-flex;gap:2px} .lv .sq i{width:8px;height:12px;background:var(--rule);display:block} .lv .sq i.on{background:var(--accent)}
+.ent .who{color:var(--ink-3);font-size:.82rem;margin-bottom:6px}
+.ent .launch{margin:6px 0;color:var(--ink-2)}
+.plat{border-top:1px dashed var(--rule);padding:8px 0}
+.plat .row{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.82rem;color:var(--ink-2)}
+.rbar{display:flex;height:10px;margin:6px 0 2px;background:var(--rule-soft);overflow:hidden}
+.rbar i{display:block;height:100%} .rbar .one{background:var(--crit)} .rbar .five{background:var(--good)} .rbar .mid{flex:1}
+.rleg{display:flex;justify-content:space-between;font:400 .74rem var(--f-mono);color:var(--ink-3)}
+.rleg .o{color:var(--crit)} .rleg .f{color:var(--good)}
+.fine{font-size:.86rem;color:var(--ink-2);margin:8px 0 0;max-width:80ch}
+.note-lv{font-family:var(--f-display);font-weight:600;font-size:1rem;margin:14px 0 4px}
+
+/* flags */
+.flaglist{list-style:none;padding:0}
+.flaglist li{padding:7px 0;border-bottom:1px solid var(--rule-soft);display:grid;grid-template-columns:minmax(120px,170px) 1fr auto;gap:4px 12px;align-items:baseline}
+.flag-h{border-left:6px solid var(--crit);padding-left:12px;margin-bottom:14px}
+.flag-s{border-left:6px solid var(--warn);padding-left:12px;margin-bottom:14px}
+.flag-h h3,.flag-s h3{font-size:1rem;margin-bottom:4px}
+.flag-h h3{color:var(--crit)} .flag-s h3{color:var(--warn)}
+.checks td,.checks th{text-align:center} .checks th:first-child,.checks td:first-child{text-align:left}
+
+/* candidates */
+.cands{display:grid;gap:10px}
+details.cand{background:var(--surface);border:1px solid var(--rule)}
+details.cand>summary{cursor:pointer;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;list-style:none}
+details.cand>summary::-webkit-details-marker{display:none}
+details.cand>summary::before{content:"+";font:700 1rem var(--f-mono);width:1em;color:var(--accent)}
+details.cand[open]>summary::before{content:"\2212"}
+details.cand>summary b{font:600 1.1rem var(--f-display)}
+.cand .body{padding:4px 14px 14px;border-top:1px solid var(--rule-soft);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px;font-size:.88rem}
+.cand .body h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin:8px 0 3px}
+.cand ul.mini{list-style:none;padding:0}
+.cand ul.mini li{display:flex;gap:8px;align-items:baseline;margin:2px 0}
+.cand ul.mini .score{font-size:.9rem;min-width:28px}
+
+/* sources */
+tr:target td,tr:target th{background:var(--accent-bg);box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+tbody tr[id]{scroll-margin-top:60px}
+.tier{display:inline-block;width:1.6em;text-align:center;font:700 .8rem var(--f-mono);border:1px solid currentColor}
+.tier-A{color:var(--good);background:var(--good-bg)} .tier-B{color:var(--accent);background:var(--accent-bg)} .tier-C{color:var(--unk);background:var(--unk-bg)}
+.changes li,.pages li{margin:4px 0}
+footer.foot{margin-top:44px;padding-top:14px;border-top:3px solid var(--ink);font-size:.86rem;color:var(--ink-2)}
+footer.foot p{max-width:80ch}
+
+@media (max-width:859px){
+  .rail-wrap,.rail-offers{display:none}
+  .timeline{display:block}
+}
+@media (max-width:760px){
+  .cols2{grid-template-columns:1fr}
+  .flaglist li{grid-template-columns:1fr}
+  .conf{grid-template-columns:1fr}
+  section.sec>h2{font-size:1.25rem}
+}
+@media (prefers-reduced-motion: no-preference){
+  .step{transition:box-shadow .3s}
+  html{scroll-behavior:smooth}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead" id="masthead"></header>
+  <nav class="toc" id="toc" aria-label="Sections"></nav>
+  <main id="app"></main>
+  <noscript><p>Cette page a besoin de JavaScript pour afficher le rapport.</p></noscript>
+</div>
+
+<script>
+/* =====================================================================
+   FILL THIS: one report = one object. Every field maps to a section of
+   templates/report.md. Replace the whole REPORT object; keep the schema.
+   Text values are DATA: write them in the user's language. Free text may
+   cite source ids (S1, S19b ...): they become links to the Sources table.
+   Unknown stays null or "U": never 0, never an invented value.
+
+   meta {title (the finding), date, language, category, country, horizon,
+         budget {min,max,ceiling,tolerance,currency}, change_notice (string|null),
+         gates[] (D1 must-haves), assumptions[],
+         confidence {level: high|medium|low, reasons[], coverage_line}}
+   verdicts {best_value, best_if_budget_allows, avoid[], conditional[], what_would_change[]}
+         single verdicts: {candidate, reason, same_as_best_value?}
+         list items: {candidate | label + offer {price,currency,seller,date,url?}, reason, confirm?}
+   candidates[] {id, name, short?, brand, model_match: exact|sibling,
+         status: ranked|dominated|conditional|excluded|ineligible,
+         d1 {state: PASS|FAIL|UNVERIFIED, note, sources[]},
+         scores {D2..D8: {score: 0-4|"U", unrounded?, n?, confidence?, sources[], note?, partial?,
+                          subscores?[{label, text, score?, sources[]}]}},
+         offers[] ALL offers found for this model, one per seller (the reference offer = cheapest eligible one = the
+                "best price" link; the page derives it, falls back to the first eligible, then the first):
+                {seller, seller_type: brand_store|retailer|marketplace, price, currency, tax_delivery, date,
+                 in_stock, url, eligible: true|false|null, ineligible_reason, is_reference: bool, note?, sources?[]}
+                url = the exact product page where the price was read on `date`, http/https only, no search-result
+                URL, no tracking parameters; null (or absent) when the page was not opened or no URL is known: the
+                offer is then shown without link ("no link"). Never invent a URL. eligible null = not assessed (U).
+         brand_trust {level, provisional?, note}, seller_trust {level, provisional?, note},
+         flags[] (strings, optional), note}
+   ladder {steps[{from, to, delta, buys[{kind: gain|loss|claimed, text, sources[]}],
+                  matters: essential|useful|irrelevant,
+                  verdict: justified|partly|not_justified|not_demonstrated, note}],
+           dominated[{candidate, by, reason, low_confidence}], conditional_note, sensitivity_line,
+           notes[], unmeasured[{name, price, claim, sources[]}]}
+   offers_spread {scope, min, median, max, currency, history_check}
+   excluded[] {name, reason, sources[]}
+   trust {brands[], sellers[]}: {name, level: T0..T4, provisional?, candidates[ids], launch {text, sources[]},
+          platforms[{platform, rating, count, one_star_pct, five_star_pct, claimed, invited,
+                     twelve_month_count, read_date, note, sources[]}],
+          themes[], note, sources[]}
+   trust.review_integrity[] {platform, level, result: PASS|FAIL|INCONCLUSIVE|NOT-CHECKED|null, volume, invited_share, notes, sources[]}
+   flags {hard[], soft[]: {candidate, text, sources[], check_state}, hard_note,
+          checks[{name, states {candidateId: VERIFIED-PRESENT|VERIFIED-ABSENT|NOT-CHECKED}, sources[]}]}
+   sources[] {id, title, url, extra_urls?[], kind, tier: A|B|C|null, published, accessed, model_tested, note?}
+   pages_to_open[] {text, url?}
+   ===================================================================== */
+
+/* EXAMPLE DATA: replace the whole REPORT object (robot vacuums, 300-600 EUR, 2026-12-06). */
+const REPORT = {
+  meta: {
+    title: "Entre 300 et 600 EUR, rien de ce que nous avons pu mesurer ne justifie de dépasser environ 350 EUR : le Dreame L40 Ultra AE à 349 EUR reste le meilleur rapport qualité-prix, et les modèles à 539-649 EUR mesurent moins bien.",
+    date: "2026-12-06",
+    language: "fr",
+    category: "Aspirateur robot laveur avec station vidage + eau propre / eau sale",
+    country: "France",
+    horizon: "5 ans",
+    budget: { min: 300, max: 600, ceiling: 600, tolerance: 660, currency: "EUR" },
+    change_notice: "Le budget est passé de 300-400 EUR (premier passage, même jour) à 300-600 EUR (plafond 600 EUR, tolérance de sélection +10 % soit 660 EUR). Les étapes 3 (candidats), 7 (échelle de prix) et 8 (verdict) ont été refaites ; les preuves déjà réunies ont été conservées avec leur date d'origine (S34). Le 2026-12-07, iRobot (Roomba), oublié du panel au premier passage, a été étudié : voir « Considérés et écartés » et la section Confiance.",
+    gates: [
+      "Vidage automatique de la poussière dans la station",
+      "Station avec réservoir d'eau propre ET d'eau sale (remplissage et récupération automatiques)",
+      "LiDAR au minimum : nom du capteur confirmé par la fiche ET par un test indépendant ; deux noms différents = non vérifié",
+      "Vendu en France"
+    ],
+    assumptions: [
+      "Usage : aspirer et laver les sols d'un logement en France, entretien manuel visé environ une fois par semaine.",
+      "Critères clés de D2 (4 maximum, choisis avant lecture) : navigation et évitement d'obstacles ; ramassage ; lavage des taches sèches ; bruit en mode standard à 1 m.",
+      "Aucun gain « utile » n'a de prix accepté : seul un gain essentiel (D1, qualité de lavage, navigation) peut rendre une marche justifiée.",
+      "Hypothèses non confirmées : logement moyen, quelques tapis à poils courts, 2 à 3 lavages par semaine.",
+      "Une note de 4 exige deux labos concordants dont un indépendant : aucun candidat n'y accède."
+    ],
+    confidence: {
+      level: "low",
+      reasons: [
+        "Sur le candidat recommandé, 4 dimensions sur 8 sont U (D3, D6, D7, D8), soit la moitié.",
+        "D2 repose sur un seul labo affilié (Lavelab, S1) ; les labos de rang A (Que Choisir, Test-Achats, RTINGS) sont payants.",
+        "Safety Gate, BODACC et CISA KEV ne sont pas vérifiés.",
+        "Plusieurs alertes souples : entité récente, vendeur mal noté, version « AE »."
+      ],
+      coverage_line: "24 notes U sur 42 cases notables (D3, D6, D7, D8 x 6 candidats) ; aucune U en D2, D4, D5. Inaccessible : labos payants de rang A, avis produits Amazon, Darty et Fnac (403), pages de mises à jour des marques. Inexistant : durée de pièces écrite et indépendante, mesure de consommation d'eau. D1 : 3 candidats non vérifiés (T80S, Narwal Flow, T90 Pro Omni)."
+    }
+  },
+
+  verdicts: {
+    best_value: {
+      candidate: "l40",
+      reason: "Meilleur D2 du panel (3, mesure unique, S1) et seul candidat à la fois PASS en D1 et sous 500 EUR avec ce niveau de mesure. La marche depuis le T80S Omni (+10 EUR) est justifiée. Pas un modèle sûr : vendeur mal noté sur Trustpilot (1,5) et marque plafonnée à T2 par les avis d'après-vente."
+    },
+    best_if_budget_allows: {
+      candidate: "l40",
+      same_as_best_value: true,
+      reason: "Identique : aucune marche directe depuis le L40 AE n'est justifiée par les mesures (Narwal Flow +190 EUR et L50 Ultra AE +250 EUR mesurent moins bien). La prime des modèles chers est « non démontrée » ou « négative », pas « sans valeur »."
+    },
+    avoid: [
+      { candidate: "flow", reason: "Le plus mal noté par Lavelab du panel (6/10) et le moins bon sur le ramassage et le lavage (S5)." },
+      { candidate: "l50", reason: "Lavelab 7/10, câble et déjection emportés (S7)." },
+      { candidate: "t90", reason: "Dominé par le T80S, navigation mauvaise (S4)." },
+      { candidate: "aqua10", reason: "Au-dessus du plafond de 600 EUR et dominé par le L50 (S8)." },
+      { label: "Dreame L40 Ultra AE chez un vendeur tiers de la place de marché Boulanger", offer: { price: 927.26, currency: "EUR", seller: "Electro Network (place de marché Boulanger)", date: "2026-12-06", url: "https://www.boulanger.com/ref/1228352" }, reason: "Même modèle à 2,7 fois le prix d'Electro Dépôt ; vendeur non identifiable (S21, S24)." }
+    ],
+    conditional: [
+      { candidate: "t80s", reason: "10 EUR sous le L40 AE, mais LiDAR non confirmé et réservoir d'eau sale plus petit (2,2 L, S14) : entretien plus fréquent, bruit 55 dB.", confirm: "À confirmer : un vrai LiDAR et pas un « Mini-ToF », par un test indépendant." },
+      { candidate: "flow", reason: "LiDAR contredit entre la fiche et deux tests (S17, S5, S6) ; non recommandé même si confirmé.", confirm: "À confirmer : le nom du capteur." }
+    ],
+    what_would_change: [
+      "Les notes de Que Choisir ou Test-Achats (payantes) sur le L40 Ultra AE et sur un modèle à 450-600 EUR : une prime mesurée par un labo indépendant.",
+      "Un second test indépendant du L40 AE (aujourd'hui n=1) : s'il montre une navigation ou un lavage moins bons, le T80S ou un modèle plus cher repasse devant.",
+      "La preuve que le T80S Omni a un vrai LiDAR (ou que son « Mini-ToF » vous convient) : il passerait de conditionnel à éligible, 10 EUR sous le L40 AE mais avec un réservoir d'eau sale plus petit (2,2 L) et un bruit de 55 dB.",
+      "Un test du modèle exact pour les marches sans mesure (T90 Max Pro Omni Care Kit à 449 EUR, Narwal Freo Z10 Pro à 399 EUR, Freo 20 Edge à 499 EUR).",
+      "Une offre vérifiable d'un Roborock Qrevo sous 600 EUR chez un vendeur identifiable (le Qrevo Edge est à 699,99 EUR, épuisé, chez Roborock France).",
+      "Une baisse du prix de référence : le L40 AE est déjà à 349 EUR ; au-dessus de ce prix, la valeur diminue.",
+      "Un besoin différent : si les tapis épais dominent chez vous, ou si vous exigez un entretien vraiment hebdomadaire sans raccordement d'eau, il faut tester les réservoirs avec votre fréquence de lavage réelle."
+    ]
+  },
+
+  candidates: [
+    {
+      id: "t80s", name: "Ecovacs T80S Omni", short: "Ecovacs T80S Omni", brand: "Ecovacs", model_match: "exact", status: "conditional",
+      d1: { state: "UNVERIFIED", note: "LiDAR non confirmé : « Mini-ToF » sur la fiche, « module laser » au test ; le reste de D1 est PASS.", sources: ["S3", "S14"] },
+      scores: {
+        D2: { score: 2, unrounded: 2.25, n: 1, confidence: "faible", sources: ["S3"], subscores: [
+          { label: "Navigation", text: "Coincé dans un pied de fauteuil, n'est pas passé sous un meuble haut ; déjection détectée", score: 2, sources: ["S3"] },
+          { label: "Sol dur (perles / sel)", text: "99 / 86 % = 92,5 %", score: 2, sources: ["S3"] },
+          { label: "Tapis (sel)", text: "52 %", score: 2, sources: ["S3"] },
+          { label: "Ramassage (moyenne des deux, arrondi sup.)", text: "moyenne sol dur et tapis", score: 2, sources: ["S3"] },
+          { label: "Lavage (boue / café, /5)", text: "4 / 4 = 4", score: 3, sources: ["S3"] },
+          { label: "Bruit standard (dB à 1 m)", text: "55 dB", score: 2, sources: ["S3"] } ] },
+        D3: { score: "U", sources: [], note: "Seules des valeurs déclarées par le fabricant ou le revendeur : D3 est U si toutes les sous-notes sont déclarées." },
+        D4: { score: 2, n: 2, sources: ["S19b", "S25"] },
+        D5: { score: 2, sources: ["S19b", "S25"], note: "Boutique Ecovacs France." },
+        D6: { score: "U", sources: [], note: "Aucun avis produit sur la boutique Ecovacs ; Amazon, Darty, Fnac inaccessibles (403)." },
+        D7: { score: "U", sources: [], partial: "67,8 EUR/an, achat seul sur 5 ans" },
+        D8: { score: "U", sources: [] }
+      },
+      offers: [
+        { seller: "Boutique Ecovacs France", seller_type: "brand_store", price: 339, currency: "EUR", tax_delivery: "TTC ; livraison U (non indiquée sur la page)", date: "2026-12-06", in_stock: "Oui (balise InStock)", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner/deebot-t80s-omni", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S14"] },
+        { seller: "Electro Network (place de marché Boulanger)", seller_type: "marketplace", price: 420.99, currency: "EUR", tax_delivery: null, date: "2026-12-06", in_stock: null, url: null, eligible: false, ineligible_reason: "vendeur non identifiable, D5 = U", is_reference: false, note: "Même produit ; prix lu sur la liste Boulanger (S22), pas de page produit relue : sans lien.", sources: ["S22"] }
+      ],
+      brand_trust: { level: "T2", note: "Filiale française Ecovacs France SARL (2017) ; plafonné à T2 par Trustpilot (1,3 ; 1 893 avis ; après-vente) (S19b, S25)." },
+      seller_trust: { level: "T2", note: "Boutique Ecovacs France : même profil Trustpilot que la marque ; CGV non lues." },
+      note: "Réservoir d'eau sale de 2,2 L (S14) : environ 3 à 5 jours d'autonomie à 3 lavages par semaine [hypothèse de consommation, non sourcée]."
+    },
+    {
+      id: "l40", name: "Dreame L40 Ultra AE", short: "Dreame L40 Ultra AE", brand: "Dreame", model_match: "exact", status: "ranked",
+      d1: { state: "PASS", note: "Capteur de distance laser sur le dessus (S1) ; vidage et eau propre / sale confirmés (S1, S11).", sources: ["S1", "S11"] },
+      scores: {
+        D2: { score: 3, unrounded: 2.75, n: 1, confidence: "faible", sources: ["S1"], subscores: [
+          { label: "Navigation", text: "Câble évité, sac à dos effleuré, déjection écrasée", score: 2, sources: ["S1"] },
+          { label: "Sol dur (perles / sel)", text: "99 / 95 % = 97 %", score: 3, sources: ["S1"] },
+          { label: "Tapis (sel)", text: "50 %", score: 2, sources: ["S1"] },
+          { label: "Ramassage (moyenne des deux, arrondi sup.)", text: "2,5 arrondi à 3", score: 3, sources: ["S1"] },
+          { label: "Lavage (boue / café, /5)", text: "4 / 5 = 4,5", score: 3, sources: ["S1"] },
+          { label: "Bruit standard (dB à 1 m)", text: "54 dB", score: 3, sources: ["S1"] } ] },
+        D3: { score: "U", sources: [], note: "Indice de réparabilité 8,2 déclaré par le fabricant (S34) : valeur déclarée, plafond 2 ; D3 reste U." },
+        D4: { score: 2, n: 2, confidence: "provisoire", sources: ["S29", "S35"], note: "Âge de l'entité européenne NOT-CHECKED." },
+        D5: { score: 2, sources: ["S30"], note: "Electro Dépôt." },
+        D6: { score: "U", sources: [], note: "Avis produit Electro Dépôt (127) sans histogramme : intégrité non concluante." },
+        D7: { score: "U", sources: [], partial: "69,8 EUR/an, achat seul sur 5 ans" },
+        D8: { score: "U", sources: [] }
+      },
+      offers: [
+        { seller: "Electro Dépôt", seller_type: "retailer", price: 349, currency: "EUR", tax_delivery: "TTC ; livraison gratuite dès 49,90 EUR (bandeau du site)", date: "2026-12-06", in_stock: "U (page dynamique)", url: "https://www.electrodepot.fr/aspirateur-robot-dreame-l40-ultra-ae.html", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S11"] },
+        { seller: "Lien Amazon affiché par Lavelab", seller_type: "marketplace", price: 549, currency: "EUR", tax_delivery: null, date: "2026-12-06", in_stock: null, url: null, eligible: null, ineligible_reason: null, is_reference: false, note: "Prix affiché par Lavelab le jour de la lecture ; page Amazon non ouverte : sans lien.", sources: ["S10", "S1"] },
+        { seller: "Electro Network (place de marché Boulanger)", seller_type: "marketplace", price: 927.26, currency: "EUR", tax_delivery: null, date: "2026-12-06", in_stock: null, url: "https://www.boulanger.com/ref/1228352", eligible: false, ineligible_reason: "vendeur non identifiable, D5 = U ; 2,7 fois le prix d'Electro Dépôt pour le même modèle", is_reference: false, sources: ["S21"] }
+      ],
+      brand_trust: { level: "T2", provisional: true, note: "Dreame : plafonné à T2 par Trustpilot (1,6 ; après-vente et remboursement) ; âge légal de l'entité NOT-CHECKED (la date SIRENE n'est pas la création)." },
+      seller_trust: { level: "T2", note: "Electro Dépôt : entité créée en 2000 (T4 d'âge) plafonnée à T2 par Trustpilot (1,5 ; 4 987 avis ; après-vente)." },
+      note: "Lavelab 9/10 (S1), « meilleur pas cher » de son classement (S10). Variante « AE » sous une autre référence que le L40 Ultra : composants non comparés."
+    },
+    {
+      id: "flow", name: "Narwal Flow", short: "Narwal Flow", brand: "Narwal", model_match: "exact", status: "conditional",
+      d1: { state: "UNVERIFIED", note: "LiDAR contradictoire : « LDS LiDAR » sur la fiche contre « pas de tour laser » chez Lavelab et Notebookcheck.", sources: ["S17", "S5", "S6"] },
+      scores: {
+        D2: { score: 2, unrounded: 2.0, n: 2, sources: ["S5", "S6"], subscores: [
+          { label: "Navigation", text: "Câble évité ; sangle emportée et coincement ; déjection détectée", score: 2, sources: ["S5"] },
+          { label: "Sol dur (perles / sel)", text: "90 / 76 % = 83 %", score: 1, sources: ["S5"] },
+          { label: "Tapis (sel)", text: "26 %", score: 1, sources: ["S5"] },
+          { label: "Ramassage (moyenne des deux, arrondi sup.)", text: "moyenne sol dur et tapis", score: 1, sources: ["S5"] },
+          { label: "Lavage (boue / café, /5)", text: "3 / 3 = 3", score: 2, sources: ["S5"] },
+          { label: "Bruit standard (dB à 1 m)", text: "50 dB (« normal », équivalent du standard [hypothèse])", score: 3, sources: ["S5"] } ] },
+        D3: { score: "U", sources: [], note: "Pièces détachées « 8 ans » : donnée fournisseur affichée par Boulanger (S17), valeur déclarée." },
+        D4: { score: 2, n: 2, confidence: "provisoire", sources: ["S27", "S32"], note: "Âge de l'entité NOT-CHECKED." },
+        D5: { score: 3, sources: ["S24", "S28"], note: "Boulanger, vendu et expédié par Boulanger." },
+        D6: { score: "U", sources: [], note: "Avis Boulanger : 15 avis (4,1/5), sans histogramme ni date : non concluant." },
+        D7: { score: "U", sources: [], partial: "107,8 EUR/an, achat seul sur 5 ans" },
+        D8: { score: "U", sources: [] }
+      },
+      offers: [
+        { seller: "Boulanger (vendu et expédié par Boulanger)", seller_type: "retailer", price: 539, currency: "EUR", tax_delivery: "TTC (prix barré 899 EUR) ; livraison offerte ; retours prolongés jusqu'au 2027-01-31", date: "2026-12-06", in_stock: "Oui (bouton panier)", url: "https://www.boulanger.com/ref/1228800", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S17"] }
+      ],
+      brand_trust: { level: "T2", provisional: true, note: "Narwal : 60 avis Trustpilot, règle de plafonnement non applicable ; T2 retenu pour signaux minces ou mitigés." },
+      seller_trust: { level: "T3", note: "Boulanger SA créée en 1988 ; plafonné à T3 (historique de rappels non vérifié)." },
+      note: "Seul candidat testé par deux sources, aux avis opposés sur la navigation (Notebookcheck « très bonne », Lavelab « cartographie imprécise »). Lavelab 6/10 (S5, S6). Réservoir d'eau sale 4,7 L (S17)."
+    },
+    {
+      id: "l50", name: "Dreame L50 Ultra AE", short: "Dreame L50 Ultra AE", brand: "Dreame", model_match: "exact", status: "ranked",
+      d1: { state: "PASS", note: "« Tour radar » et « LiDAR » confirmés par le test et la fiche.", sources: ["S7", "S18"] },
+      scores: {
+        D2: { score: 2, unrounded: 2.0, n: 1, confidence: "faible", sources: ["S7"], subscores: [
+          { label: "Navigation", text: "Câble et déjection emportés, pieds de fauteuil touchés", score: 1, sources: ["S7"] },
+          { label: "Sol dur (perles / sel)", text: "99 / 74 % = 86,5 %", score: 2, sources: ["S7"] },
+          { label: "Tapis (sel)", text: "30 %", score: 1, sources: ["S7"] },
+          { label: "Ramassage (moyenne des deux, arrondi sup.)", text: "1,5 arrondi à 2", score: 2, sources: ["S7"] },
+          { label: "Lavage (boue / café / soda, /5)", text: "5 / 4 / 4 = 4,3", score: 3, sources: ["S7"] },
+          { label: "Bruit standard (dB à 1 m)", text: "55 dB", score: 2, sources: ["S7"] } ] },
+        D3: { score: "U", sources: [] },
+        D4: { score: 2, n: 2, confidence: "provisoire", sources: ["S29", "S35"] },
+        D5: { score: 3, sources: ["S24", "S28"], note: "Boulanger direct." },
+        D6: { score: "U", sources: [], note: "Avis Boulanger : 32 avis (4,4/5), sans histogramme : non concluant." },
+        D7: { score: "U", sources: [], partial: "119,8 EUR/an, achat seul sur 5 ans" },
+        D8: { score: "U", sources: [] }
+      },
+      offers: [
+        { seller: "Boulanger (direct)", seller_type: "retailer", price: 599, currency: "EUR", tax_delivery: "TTC (prix barré 1 499 EUR) ; livraison offerte", date: "2026-12-06", in_stock: "Oui", url: "https://www.boulanger.com/ref/1238294", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S18"] }
+      ],
+      brand_trust: { level: "T2", provisional: true, note: "Dreame : mêmes réserves que le L40 AE." },
+      seller_trust: { level: "T3", note: "Boulanger SA créée en 1988 ; plafonné à T3." },
+      note: "Lavelab 7/10 (S7). Puissance annoncée 28 000 Pa pour un sol dur à 74 % : la puissance affichée ne suit pas les mesures."
+    },
+    {
+      id: "t90", name: "Ecovacs T90 Pro Omni", short: "Ecovacs T90 Pro Omni", brand: "Ecovacs", model_match: "exact", status: "dominated",
+      d1: { state: "UNVERIFIED", note: "LiDAR et réservoirs de la station non indiqués sur la fiche (S15) ; « module laser » au test (S4).", sources: ["S15", "S4"] },
+      scores: {
+        D2: { score: 2, unrounded: 2.25, n: 1, confidence: "faible", sources: ["S4"], subscores: [
+          { label: "Navigation", text: "Câble et déjection écrasés, déjection coincée dans la brosse", score: 1, sources: ["S4"] },
+          { label: "Sol dur (perles / sel)", text: "98 / 84 % = 91 %", score: 2, sources: ["S4"] },
+          { label: "Tapis (sel)", text: "24 %", score: 1, sources: ["S4"] },
+          { label: "Ramassage (moyenne des deux, arrondi sup.)", text: "1,5 arrondi à 2", score: 2, sources: ["S4"] },
+          { label: "Lavage (boue / café, /5)", text: "4 / 4 = 4", score: 3, sources: ["S4"] },
+          { label: "Bruit standard (dB à 1 m)", text: "54 dB", score: 3, sources: ["S4"] } ] },
+        D3: { score: "U", sources: [] },
+        D4: { score: 2, n: 2, sources: ["S19b", "S25"] },
+        D5: { score: 2, sources: ["S19b", "S25"], note: "Boutique Ecovacs France." },
+        D6: { score: "U", sources: [] },
+        D7: { score: "U", sources: [], partial: "119,8 EUR/an, achat seul sur 5 ans" },
+        D8: { score: "U", sources: [] }
+      },
+      offers: [
+        { seller: "Boutique Ecovacs France", seller_type: "brand_store", price: 599, currency: "EUR", tax_delivery: "TTC ; livraison U", date: "2026-12-06", in_stock: "Oui (InStock)", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner/deebot-t90-pro-omni-white", eligible: true, ineligible_reason: null, is_reference: true, sources: ["S15"] }
+      ],
+      brand_trust: { level: "T2", note: "Même profil de marque qu'Ecovacs T80S (S19b, S25)." },
+      seller_trust: { level: "T2", note: "Boutique Ecovacs France." },
+      note: "Dominé par le T80S Omni (339 EUR) : D2, D4, D5 égaux, 260 EUR de plus. Lavelab 8/10 (S4)."
+    },
+    {
+      id: "aqua10", name: "Dreame Aqua10 Ultra Roller Complete", short: "Dreame Aqua10 Roller", brand: "Dreame", model_match: "exact", status: "dominated",
+      d1: { state: "PASS", note: "« Tour radar » du test = « LDS LiDAR » de la fiche [inférence].", sources: ["S8", "S19"] },
+      scores: {
+        D2: { score: 2, unrounded: 2.25, n: 1, confidence: "faible", sources: ["S8"], subscores: [
+          { label: "Navigation", text: "Câble non repéré et coincé sous les roues, déjection écrasée au 2e essai, blocages et arrêt avec batterie suffisante", score: 1, sources: ["S8"] },
+          { label: "Sol dur (perles / sel)", text: "99 / 90 % = 94,5 %", score: 2, sources: ["S8"] },
+          { label: "Tapis (sel)", text: "50 %", score: 2, sources: ["S8"] },
+          { label: "Ramassage (moyenne des deux, arrondi sup.)", text: "moyenne sol dur et tapis", score: 2, sources: ["S8"] },
+          { label: "Lavage (boue / café, /5)", text: "4 / 4 = 4", score: 3, sources: ["S8"] },
+          { label: "Bruit standard (dB à 1 m)", text: "54 dB", score: 3, sources: ["S8"] } ] },
+        D3: { score: "U", sources: [], note: "Pièces détachées 5 ans à compter de la fin de fabrication : donnée fournisseur (S19), valeur déclarée." },
+        D4: { score: 2, n: 2, confidence: "provisoire", sources: ["S29", "S35"] },
+        D5: { score: 3, sources: ["S24", "S28"], note: "Boulanger direct." },
+        D6: { score: "U", sources: [], note: "Avis Boulanger : 137 avis (4,3/5), sans histogramme : non concluant." },
+        D7: { score: "U", sources: [], partial: "129,8 EUR/an, achat seul sur 5 ans" },
+        D8: { score: "U", sources: [] }
+      },
+      offers: [
+        { seller: "Boulanger (direct)", seller_type: "retailer", price: 649, currency: "EUR", tax_delivery: "TTC (prix barré 749 EUR) ; livraison offerte", date: "2026-12-06", in_stock: "Oui", url: "https://www.boulanger.com/ref/1228329", eligible: true, ineligible_reason: null, is_reference: false, note: "Au-dessus du plafond de 600 EUR (sous la tolérance de 660 EUR) : jamais recommandable.", sources: ["S19"] }
+      ],
+      brand_trust: { level: "T2", provisional: true, note: "Dreame : mêmes réserves que le L40 AE." },
+      seller_trust: { level: "T3", note: "Boulanger SA créée en 1988 ; plafonné à T3." },
+      note: "Dominé par le L50 Ultra AE (599 EUR) : D2, D4, D5 égaux, 50 EUR de plus. Test aux modes différents des autres. Lavelab 8/10 (S8)."
+    }
+  ],
+
+  ladder: {
+    steps: [
+      {
+        from: "t80s", to: "l40", delta: 10, matters: "essential", verdict: "justified",
+        buys: [
+          { kind: "gain", text: "LiDAR confirmé sur le L40 AE : capteur de distance laser sur le dessus ; le T80S est « Mini-ToF » sur la fiche et « module laser » chez Lavelab.", sources: ["S1", "S3", "S14"] },
+          { kind: "gain", text: "Sol dur 97 % contre 92,5 %.", sources: ["S1", "S3"] },
+          { kind: "gain", text: "Lavage 4,5/5 contre 4/5.", sources: ["S1", "S3"] },
+          { kind: "gain", text: "Bruit 54 contre 55 dB.", sources: ["S1", "S3"] },
+          { kind: "loss", text: "Tapis (sel) 50 % contre 52 % : écart négligeable.", sources: ["S1", "S3"] }
+        ],
+        note: "Navigation équivalente (2). D4 identique (T2) et vendeur de même niveau (T2) : rien n'est perdu. +10 EUR ; n=1 par mesure."
+      },
+      {
+        from: "l40", to: "flow", delta: 190, matters: "essential", verdict: "not_justified",
+        buys: [
+          { kind: "gain", text: "Bruit standard 50 contre 54 dB.", sources: ["S5", "S1"] },
+          { kind: "gain", text: "Vendeur : Boulanger T3 contre Electro Dépôt T2.", sources: ["S28", "S30"] },
+          { kind: "loss", text: "Sol dur 83 % contre 97 %.", sources: ["S5", "S1"] },
+          { kind: "loss", text: "Tapis (sel) 26 % contre 50 %.", sources: ["S5", "S1"] },
+          { kind: "loss", text: "Lavage 3/5 contre 4,5/5 ; Lavelab 6/10 contre 9/10.", sources: ["S5", "S1"] },
+          { kind: "claimed", text: "Réservoir d'eau sale 4,7 contre 4 L ; pièces détachées « 8 ans » (donnée fournisseur).", sources: ["S17"] },
+          { kind: "claimed", text: "LiDAR contradictoire : « LDS LiDAR » sur la fiche, « pas de tour laser » chez Lavelab et Notebookcheck.", sources: ["S17", "S5", "S6"] }
+        ],
+        note: "Navigation : Notebookcheck « très bonne » (S6), Lavelab « cartographie imprécise » (S5) : avis opposés. Les gains essentiels mesurés sont négatifs."
+      },
+      {
+        from: "flow", to: "l50", delta: 60, matters: "essential", verdict: "partly",
+        buys: [
+          { kind: "gain", text: "Lavage 4,3/5 contre 3/5.", sources: ["S7", "S5"] },
+          { kind: "gain", text: "Sol dur 86,5 % contre 83 % ; tapis 30 % contre 26 %.", sources: ["S7", "S5"] },
+          { kind: "gain", text: "D1 LiDAR confirmé (« tour radar » et « LiDAR »).", sources: ["S7", "S18"] },
+          { kind: "loss", text: "Bruit pire : 55 contre 50 dB.", sources: ["S7", "S5"] },
+          { kind: "loss", text: "Navigation 1 contre 2 : câble et déjection emportés.", sources: ["S7"] }
+        ],
+        note: "Mais l'échelle s'est déjà arrêtée à l'étape 2 (règle de montée gloutonne) : le Narwal Flow n'est de toute façon pas justifié."
+      }
+    ],
+    dominated: [
+      { candidate: "t90", by: "t80s", reason: "D2 égal (2 contre 2), D4 égal (2), D5 égal (2) et 260 EUR de plus. Le T90 Pro mesure mieux le bruit (54 contre 55 dB) mais moins bien la navigation (1 contre 2) et le tapis (24 % contre 52 %).", low_confidence: true },
+      { candidate: "aqua10", by: "l50", reason: "D2 égal (2), D4 égal (2), D5 égal (3) et 50 EUR de plus ; de plus au-dessus du plafond de 600 EUR.", low_confidence: true }
+    ],
+    conditional_note: "Le T80S Omni et le Narwal Flow ont un D1 « non vérifié » (LiDAR) : un candidat dont D1 est UNVERIFIED ne peut pas dominer un candidat PASS [hypothèse]. S'ils sont confirmés, ils se placeraient ici ; seul le T80S reste intéressant (10 EUR sous le L40 AE).",
+    sensitivity_line: "Sensibilité : le L40 AE (349 EUR) n'est PAS déclaré dominant sur le Narwal Flow, le L50 et l'Aqua10 uniquement parce que le D5 de son vendeur (Electro Dépôt, T2) est inférieur à celui de Boulanger (T3). Sans cette dimension, il serait au moins égal et moins cher. Le D5 ne mesure ici ni le produit ni sa durabilité mais la réputation du magasin.",
+    notes: [
+      "Règle de montée gloutonne : on part du premier échelon éligible non dominé (T80S, 339 EUR), on monte tant que l'étape est justifiée et on s'arrête à la première qui ne l'est pas. L'étape 1 est justifiée, l'étape 2 ne l'est pas.",
+      "Meilleur si le budget le permet : l'étape directe L40 AE vers L50 Ultra AE (+250 EUR) n'a de gain que sur le vendeur (T3 contre T2) et le lavage à la boue (5/5 contre 4/5), pour des pertes mesurées sur le ramassage (sel dur 74 % contre 95 %, tapis 30 % contre 50 %), la navigation (1 contre 2) et le bruit : non justifié.",
+      "Où la valeur s'arrête [inférence] : juste après le palier 349 EUR. La puissance d'aspiration affichée ne suit pas les mesures : 19 000 Pa (L40 AE, sel dur 95 %) contre 28 000 Pa (L50, 74 %), 22 000 Pa (Narwal, 76 %) et 30 000 Pa (Aqua10 et T90 Pro, 90 % et 84 %) [fait, un seul labo, S1, S5, S7, S8, S4]."
+    ],
+    unmeasured: [
+      { name: "Ecovacs T90 Max Pro Omni Care Kit", price: 449, claim: "Annonce : eau chaude à 100 °C, 40 000 Pa (épuisé en boutique, 449 EUR chez Boulanger direct)", sources: ["S16", "S22"] },
+      { name: "Narwal Freo Z10 Pro", price: 399, claim: "Aucun test du modèle exact (Lavelab teste le Freo Z10 Ultra)", sources: ["S22"] },
+      { name: "Narwal Freo 20 Edge", price: 499, claim: "Aucun test du modèle exact", sources: ["S22"] },
+      { name: "Dreame L50s Pro Ultra", price: 499, claim: "Aucun test du modèle exact", sources: ["S22"] },
+      { name: "Dreame Aqua 10 Roller AE", price: 469, claim: "Aucun test du modèle exact (Lavelab teste d'autres variantes)", sources: ["S13"] },
+      { name: "Dreame X50 Ultra Complete", price: 599, claim: "Lavelab teste le X50 Ultra (6/10), pas le « Complete » : modèle voisin", sources: ["S13", "S22"] },
+      { name: "Dreame Matrix10 Pro", price: 559, claim: "Aucun test du modèle exact", sources: ["S13"] }
+    ]
+  },
+
+  offers_spread: {
+    scope: "Dreame L40 Ultra AE (2 offres de vendeurs lues, hors Lavelab)",
+    min: 349, median: null, max: 927.26, currency: "EUR",
+    history_check: "Non vérifié : aucun historique de prix lu ; les prix barrés (899 EUR, 1 499 EUR, 749 EUR) ne sont pas confrontés (alerte « prix de référence gonflé »)."
+  },
+
+  excluded: [
+    { name: "Roborock Qrevo Edge (5V1)", reason: "Seule offre sous 660 EUR : 602,88 EUR chez un vendeur tiers « Electro Network » non identifiable (D5 = U, non éligible). Boutique officielle : 699,99 EUR, épuisé. Lavelab 7/10, mauvaise reconnaissance d'obstacles.", sources: ["S9", "S20", "S23"] },
+    { name: "Dreame L10s Ultra Gen 3 (349 EUR, Electro Dépôt)", reason: "Dominé par le L40 AE (même prix, vendeur et marque ; D2 2 contre 3, confiance faible). Navigation 1 aux seuils fixés avant lecture. Si les tapis dominent chez vous, il reste à considérer (sel 80 % sur tapis). Lavelab 8/10 contre 9/10.", sources: ["S2", "S12"] },
+    { name: "Dreame X50 Ultra Complete", reason: "Lavelab teste le X50 Ultra (6/10), pas le « Complete » : modèle voisin. 599 EUR chez Electro Dépôt, 999 EUR chez Boulanger, 846-858 EUR sur la place de marché.", sources: ["S13", "S22"] },
+    { name: "Ecovacs T50 Pro Omni (Gen3 à 449 EUR en boutique)", reason: "Lavelab teste un T50 Pro Omni de 2025-06-05 (7/10), antérieur à la version Gen3 vendue : modèle voisin.", sources: ["S34"] },
+    { name: "MOVA P50 Pro Ultra", reason: "Seule offre à 619,19 EUR chez un vendeur tiers non identifiable : au-dessus du plafond, non éligible. Lavelab 8/10, protocole non strictement comparable.", sources: ["S22"] },
+    { name: "Eufy Omni E25", reason: "Aucune offre française trouvée : D1 « vendu en France » non vérifié.", sources: ["S22", "S13"] },
+    { name: "Ecovacs série X (X11S, X12S)", reason: "X11S à 699 EUR, au-dessus de 660 EUR ; X12S à 1 349 EUR : hors budget.", sources: ["S16", "S10"] },
+    { name: "Roborock Qrevo 5AE, QR 598, Qrevo 2 ProX", reason: "Seules offres : vendeurs tiers de la place de marché Boulanger non identifiables (D5 = U) ; aucun test du modèle exact lu.", sources: ["S22", "S24"] },
+    { name: "iRobot Roomba Plus 415, 515, 575, 675 et Max 775 (ajoutés le 2026-12-07)", reason: "Oubliés au premier passage. Sur les fiches, ils passent les indispensables : vidage automatique, réservoirs d'eau propre et sale (volumes d'après Boulanger, S37), LiDAR ClearView d'après irobot.fr (S36) ; le LiDAR du 675 reste non vérifié (aucune page officielle). Offres lues le 2026-12-07 : 515 à 329 EUR (boutique irobot.fr), 415 à 399 EUR (Boulanger), 575 à 428 EUR (vendeur tiers), 675 à 572 EUR (vendeur tiers), Max 775 à 529 EUR (irobot.fr). Écartés de l'échelle comme les autres modèles sans mesure : aucun test mesuré du modèle exact (Lavelab : aucun Roomba ; Que Choisir : résultats payants), seulement des essais de presse (Café du Geek : 575 à 8,3/10, Max 775 à 8,5/10) qui ne sont pas des mesures. D2 = U : non comparables. À réétudier si une mesure indépendante paraît ; le 515 à 329 EUR est alors le premier à regarder.", sources: ["S36", "S37", "S38", "S41"] },
+    { name: "iRobot Roomba Plus 405, 505, 506 ; Max 705, 875, 876 ; Combo 115", reason: "405 et 505 : réservoir d'eau sale contesté (deux fiches Boulanger du 505 se contredisent ; Que Choisir indique « Non » pour les deux). 506 : LiDAR non confirmé officiellement. Max 705, 875, 876 : au-dessus de 660 EUR. Combo 115 : station sans réservoirs d'eau.", sources: ["S36", "S37"] },
+    { name: "Tineco, Eufy (marques)", reason: "Tineco : Lavelab ne teste que des aspirateurs-laveurs à main. Eufy : Trustpilot 3,1 (14 k), Tineco 4,0 (4 k) : seules marques qui se distinguent, piste et non conclusion.", sources: ["S25"] }
+  ],
+
+  trust: {
+    brands: [
+      {
+        name: "Ecovacs", level: "T2", candidates: ["t80s", "t90"],
+        launch: { text: "Groupe : 1998 (non recoupé). Filiale française Ecovacs France SARL : 2017-06-09, SIREN 830342226. L'âge de l'entité française est plafonné par Trustpilot.", sources: ["S33", "S19b"] },
+        platforms: [{ platform: "Trustpilot, ecovacs.com", rating: 1.3, count: 1893, one_star_pct: 88, five_star_pct: 6, claimed: true, invited: true, twelve_month_count: 687, read_date: "2026-12-06", note: "Invite régulièrement ses clients ; n'a pas répondu aux avis négatifs.", sources: ["S25"] }],
+        themes: ["après-vente", "réparations répétées", "retours en France", "remboursement", "cartographie", "déconnexions"],
+        note: "Règle de plafonnement Trustpilot appliquée (note sous 2,5, au moins 100 avis, thème d'après-vente) : plafonné à T2. Thèmes d'avis isolés non vérifiés.", sources: ["S19b", "S25", "S33"]
+      },
+      {
+        name: "Dreame (et MOVA)", level: "T2", provisional: true, candidates: ["l40", "l50", "aqua10"],
+        launch: { text: "Groupe : 2015 ou 2017 selon deux passages de la même page ; sous-marque MOVA : 2023. Dreame Technology Netherlands B.V., SIREN 103179776 : dossier ouvert en France le 2026-01-01, date d'ouverture INSEE et non création légale. Âge réel NOT-CHECKED.", sources: ["S33", "S24"] },
+        platforms: [
+          { platform: "Trustpilot, dreame-technology.com", rating: 1.6, count: 1559, one_star_pct: 81, five_star_pct: 11, claimed: false, invited: false, twelve_month_count: 816, read_date: "2026-12-06", sources: ["S35"] },
+          { platform: "Trustpilot, dreametech.com (boutique en ligne)", rating: 1.6, count: 125, one_star_pct: 83, five_star_pct: 11, claimed: false, invited: false, twelve_month_count: 65, read_date: "2026-12-06", note: "Lecture du premier passage.", sources: ["S29"] }
+        ],
+        themes: ["après-vente", "retours répétés", "remboursement", "délais", "panne sous garantie irréparable faute de pièces (avis isolé)"],
+        note: "Plafonné à T2 par Trustpilot ; D4 provisoire car l'âge légal de l'entité n'est pas vérifié.", sources: ["S24", "S29", "S33", "S35"]
+      },
+      {
+        name: "Narwal", level: "T2", provisional: true, candidates: ["flow"],
+        launch: { text: "Groupe : 2016 ; premier produit (T10) : 2019. Narwal Trading (Hong Kong) Co., Limited, SIREN 100559947, dossier ouvert en France le 2025-10-01 ; un dossier plus ancien du même nom (2023) apparaît comme cessé : âge légal NOT-CHECKED.", sources: ["S32", "S24"] },
+        platforms: [{ platform: "Trustpilot, narwal.com", rating: 1.6, count: 60, one_star_pct: 85, five_star_pct: 8, claimed: false, invited: false, twelve_month_count: 44, read_date: "2026-12-06", note: "Moins de 100 avis : la règle de plafonnement ne s'applique pas.", sources: ["S27"] }],
+        themes: ["après-vente", "points de fidélité", "pompe de vidange : deux pannes identiques en moins d'un an (avis isolé)"],
+        note: "T2 retenu par le plafond « signaux minces ou mitigés ».", sources: ["S24", "S27", "S32"]
+      },
+      {
+        name: "iRobot (Roomba, propriété de Picea)", level: "T2", provisional: true, candidates: [],
+        launch: { text: "Propriétaire depuis le 2026-01-23 : Picea (fabricant sous contrat et prêteur), à l'issue d'une procédure Chapter 11 ouverte en décembre 2025 (communiqué de la marque). Âge légal NOT-CHECKED. Vendeur sur irobot.fr : iROBOT UK LTD, société de droit britannique non immatriculée au RCS ; SIREN 890751902 tel qu'imprimé par le vendeur, non recoupé au registre.", sources: ["S38", "S39"] },
+        platforms: [{ platform: "Trustpilot, irobot.fr", rating: 1.4, count: 44, one_star_pct: 98, five_star_pct: 2, claimed: false, invited: false, twelve_month_count: 41, read_date: "2026-12-07", note: "Moins de 100 avis : plafond T3 et alerte « preuves minces ». Le profil irobot.com affiche 1,2 pour environ 2 000 avis : lu en barre latérale seulement, page non ouverte.", sources: ["S40"] }],
+        themes: ["après-vente injoignable ou inefficace", "pannes quelques mois après l'achat", "retours non réparés", "remboursements tardifs", "perte de cartes"],
+        note: "Plafond T3 par la règle (44 avis), abaissé à T2 provisoire par jugement : changement de propriétaire récent, engagements de garantie, d'application et de pièces détachées en France non documentés dans le communiqué, vendeur irobot.fr de droit britannique. Rappel produit : VERIFIED-ABSENT (S31, requêtes « irobot » et « roomba » du 2026-12-07).", sources: ["S31", "S38", "S39", "S40"]
+      }
+    ],
+    sellers: [
+      {
+        name: "Electro Dépôt", level: "T2", candidates: ["l40"],
+        launch: { text: "SAS Electro Dépôt France, créée le 2000-11-08, SIREN 433744539, 2 000 à 4 999 salariés. Âge T4, plafonné à T2 par la règle Trustpilot.", sources: ["S34"] },
+        platforms: [{ platform: "Trustpilot, electrodepot.fr", rating: 1.5, count: 4987, one_star_pct: 83, five_star_pct: 9, claimed: true, invited: null, twelve_month_count: 753, read_date: "2026-12-06", note: "Profil revendiqué depuis sept. 2026 ; répond à 45 % des avis négatifs sous une semaine ; aucun historique récent d'invitation. Le pire des enseignes listées (Boulanger 3,5 ; Darty 3,2 ; Fnac 4,0 ; LDLC 4,3).", sources: ["S30"] }],
+        themes: ["après-vente lent ou inefficace", "pannes prématurées", "livraison"],
+        note: "", sources: ["S30", "S34"]
+      },
+      {
+        name: "Boulanger (vendu et expédié par Boulanger)", level: "T3", candidates: ["flow", "l50", "aqua10"],
+        launch: { text: "Boulanger SA, créée le 1988-03-24, SIREN 347384570, 2 000 à 4 999 salariés ; 2023 : chiffre d'affaires 3,54 Md EUR, résultat net 46 M EUR. Âge T4, plafonné à T3 : historique de rappels non vérifié ; CGV non lues.", sources: ["S24"] },
+        platforms: [{ platform: "Trustpilot, boulanger.com", rating: 3.5, count: 12689, one_star_pct: 65, five_star_pct: 28, claimed: true, invited: null, twelve_month_count: 4580, read_date: "2026-12-06", note: "Histogramme affiché incohérent avec la note de 3,5 : non résolu (probablement la fenêtre des 12 mois). Profil revendiqué (sept. 2020) ; répond à 99 % des avis négatifs sous 24 h.", sources: ["S28"] }],
+        themes: ["livraison et installation (positifs)", "service client et attente (négatifs)"],
+        note: "Vendeurs tiers de la place de marché (Electro Network, zoomici, icoza) : non évalués.", sources: ["S24", "S28"]
+      },
+      {
+        name: "Boutique Ecovacs France", level: "T2", candidates: ["t80s", "t90"],
+        launch: { text: "Ecovacs France SARL, SIREN 830342226, 2017-06-09. CGV non lues : droits légaux non vérifiés sur la page (alerte mineure).", sources: ["S24", "S19b"] },
+        platforms: [{ platform: "Trustpilot, ecovacs.com (même profil que la marque)", rating: 1.3, count: 1893, one_star_pct: 88, five_star_pct: 6, claimed: true, invited: true, twelve_month_count: 687, read_date: "2026-12-06", note: "Pas de réponse aux avis négatifs.", sources: ["S25"] }],
+        themes: ["après-vente", "remboursements"],
+        note: "", sources: ["S24", "S25", "S19b"]
+      }
+    ],
+    review_integrity: [
+      { platform: "Trustpilot (marques et vendeurs)", level: "boutique", result: null, volume: "voir ci-dessus", invited_share: "invités : Ecovacs oui ; Dreametech, Narwal et iRobot non ; Roborock et Boulanger aucun historique récent", notes: "Non concerné par D6 (alimente D4 et D5). Moyennes non utilisées : toute la catégorie est à 1,2-1,9 (iRobot : 1,4 sur irobot.fr, 1,2 sur irobot.com) sauf Eufy 3,1 et Tineco 4,0.", sources: ["S25", "S26", "S27", "S28", "S29", "S30", "S40"] },
+      { platform: "Boulanger, avis produit", level: "produit", result: "INCONCLUSIVE", volume: "Narwal Flow 15 (4,1/5), L50 Ultra AE 32 (4,4/5), Aqua10 137 (4,3/5)", invited_share: "inconnue (collecte par le marchand)", notes: "Aucun histogramme, aucune date lue : concentration dans le temps non testable ; compté FAIL.", sources: ["S17", "S18", "S19"] },
+      { platform: "Electro Dépôt, avis produit", level: "produit", result: "INCONCLUSIVE", volume: "L40 AE 127 ; autres modèles 219 à 339", invited_share: "inconnue", notes: "Aucun histogramme ; compté FAIL.", sources: ["S34"] },
+      { platform: "Boutique Ecovacs, avis produit", level: "produit", result: null, volume: "0", invited_share: null, notes: "Aucun avis (« Avis 0 »).", sources: ["S14"] },
+      { platform: "Amazon.fr, Darty, Fnac", level: "produit", result: "NOT-CHECKED", volume: null, invited_share: null, notes: "403 aux requêtes automatiques ; non rouverts au navigateur.", sources: [] }
+    ]
+  },
+
+  flags: {
+    hard: [],
+    hard_note: "Aucune alerte bloquante trouvée parmi les vérifications faites. Ce n'est pas « aucune alerte » : Safety Gate, BODACC, CISA KEV et la fraude aux avis restent NOT-CHECKED.",
+    soft: [
+      { candidate: "t80s", text: "D1 LiDAR non vérifié (« Mini-ToF » contre « module laser »).", sources: ["S3", "S14"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "t80s", text: "Plus de la moitié des notes sur une seule source (D2 n=1).", sources: ["S3"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "t80s", text: "Marque plafonnée par Trustpilot (après-vente).", sources: ["S25"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "t80s", text: "Vulnérabilités de sécurité Ecovacs présentées à la DEF CON 2024, que la marque aurait refusé de corriger (Wikipédia, non recoupé).", sources: ["S33"], check_state: "NOT-CHECKED" },
+      { candidate: "t80s", text: "Même produit à 420,99 EUR chez un tiers.", sources: ["S22"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "l40", text: "Âge de l'entité européenne NOT-CHECKED (la date SIRENE n'est pas la création légale).", sources: ["S24"], check_state: "NOT-CHECKED" },
+      { candidate: "l40", text: "D2 n=1 ; variante « AE » sous une autre référence que le L40 Ultra (composants non comparés).", sources: ["S1"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "l40", text: "Vendeur Electro Dépôt à 1,5 sur Trustpilot.", sources: ["S30"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "l40", text: "Même produit à 927,26 EUR chez un tiers.", sources: ["S21"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "l40", text: "Liste de prix gonflée non vérifiée.", sources: [], check_state: "NOT-CHECKED" },
+      { candidate: "flow", text: "D1 LiDAR contradictoire.", sources: ["S17", "S5", "S6"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "flow", text: "D2 : deux sources aux avis opposés sur la navigation.", sources: ["S5", "S6"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "flow", text: "Âge de l'entité NOT-CHECKED.", sources: ["S24"], check_state: "NOT-CHECKED" },
+      { candidate: "flow", text: "Thèmes d'après-vente répétés sur Trustpilot (pompe de vidange, deux pannes identiques).", sources: ["S27"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "flow", text: "Prix barré 899 EUR non confronté à un historique.", sources: ["S17"], check_state: "NOT-CHECKED" },
+      { candidate: "l50", text: "Mêmes avertissements de marque que le L40 AE.", sources: ["S29", "S35"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "l50", text: "Prix barré 1 499 EUR pour 599 EUR : hausse de prix de référence probable, historique non vérifié.", sources: ["S18"], check_state: "NOT-CHECKED" },
+      { candidate: "t90", text: "D1 non vérifié : fiche sans capteur ni station.", sources: ["S15", "S4"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "t90", text: "Même page de marque que le T80S ; fiche contradictoire (type de navigation « manuel »).", sources: ["S15"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "aqua10", text: "Au-dessus du plafond de 600 EUR.", sources: ["S19"], check_state: "VERIFIED-PRESENT" },
+      { candidate: "aqua10", text: "Mêmes avertissements Dreame ; test dont les modes diffèrent des autres.", sources: ["S8"], check_state: "VERIFIED-PRESENT" }
+    ],
+    checks: [
+      { name: "Entité identifiable (registre)", sources: ["S24", "S19b"], states: { t80s: "VERIFIED-PRESENT", l40: "VERIFIED-PRESENT", flow: "VERIFIED-PRESENT", l50: "VERIFIED-PRESENT", t90: "VERIFIED-PRESENT", aqua10: "VERIFIED-PRESENT" } },
+      { name: "Rappel produit (RappelConso, publications jusqu'au 2026-11-27)", sources: ["S31"], states: { t80s: "VERIFIED-ABSENT", l40: "VERIFIED-ABSENT", flow: "VERIFIED-ABSENT", l50: "VERIFIED-ABSENT", t90: "VERIFIED-ABSENT", aqua10: "VERIFIED-ABSENT" } },
+      { name: "EU Safety Gate", sources: [], states: { t80s: "NOT-CHECKED", l40: "NOT-CHECKED", flow: "NOT-CHECKED", l50: "NOT-CHECKED", t90: "NOT-CHECKED", aqua10: "NOT-CHECKED" } },
+      { name: "BODACC", sources: [], states: { t80s: "NOT-CHECKED", l40: "NOT-CHECKED", flow: "NOT-CHECKED", l50: "NOT-CHECKED", t90: "NOT-CHECKED", aqua10: "NOT-CHECKED" } },
+      { name: "Catalogue CISA KEV", sources: [], states: { t80s: "NOT-CHECKED", l40: "NOT-CHECKED", flow: "NOT-CHECKED", l50: "NOT-CHECKED", t90: "NOT-CHECKED", aqua10: "NOT-CHECKED" } },
+      { name: "Fraude aux avis", sources: [], states: { t80s: "NOT-CHECKED", l40: "NOT-CHECKED", flow: "NOT-CHECKED", l50: "NOT-CHECKED", t90: "NOT-CHECKED", aqua10: "NOT-CHECKED" } }
+    ]
+  },
+
+  pages_to_open: [
+    { text: "Trustpilot irobot.com (profil d'environ 2 000 avis, note 1,2 en barre latérale) : lire l'histogramme et les thèmes d'après-vente ; seul irobot.fr a été lu." },
+    { text: "Notice et pages d'assistance iRobot des Roomba Plus 415/515/575 : volumes officiels des réservoirs et engagements de garantie, d'application et de pièces après la reprise par Picea." },
+    { text: "Que Choisir, comparatif aspirateurs robots (notes des Dreame L40 Ultra AE, Ecovacs T80S Omni, Narwal Flow).", url: "https://www.quechoisir.org/comparatif-aspirateur-robot-n387/top/" },
+    { text: "Test-Achats, fiches des mêmes modèles (score global et sous-notes)." },
+    { text: "RTINGS, revue du Dreame L40 Ultra et du MOVA P50 Pro Ultra." },
+    { text: "EU Safety Gate : recherches « Dreame », « Ecovacs », « Narwal », « Roborock »." },
+    { text: "BODACC : recherche par SIREN 103179776 (Dreame), 100559947 (Narwal), 830342226 (Ecovacs France), 347384570 (Boulanger), 433744539 (Electro Dépôt)." },
+    { text: "Catalogue CISA KEV et NVD : recherches « Ecovacs »." },
+    { text: "CGV d'Electro Dépôt, de Boulanger et de la boutique Ecovacs France : droits de rétractation et garantie légale." },
+    { text: "Amazon.fr, Darty, Fnac : avis produit avec histogramme et dates pour le L40 AE et le T80S Omni." },
+    { text: "Historique des prix (idealo, LeDénicheur, Dealabs) du L40 AE, du Narwal Flow et du L50 : valider ou non les prix barrés." },
+    { text: "Page de la marque Ecovacs : fiche du T90 Pro Omni (capteur, réservoirs de la station) ; politique de mises à jour." },
+    { text: "Notebookcheck : test du Dreame Aqua10 Ultra Roller (lu seulement dans les résultats de recherche)." }
+  ],
+
+  sources: [
+    { id: "S1", title: "Lavelab, test du Dreame L40 Ultra AE", url: "https://lavelab.com/tests/dreame-l40-ultra-ae/", kind: "lab", tier: "B", published: "2025-10-29", accessed: "2026-12-06", model_tested: "L40 Ultra AE", note: "mesures, affilié" },
+    { id: "S2", title: "Lavelab, test du Dreame L10s Ultra Gen 3", url: "https://lavelab.com/tests/dreame-l10s-ultra-gen-3/", kind: "lab", tier: "B", published: "2026-02-10", accessed: "2026-12-06", model_tested: "L10s Ultra Gen 3" },
+    { id: "S3", title: "Lavelab, test de l'Ecovacs Deebot T80S Omni", url: "https://lavelab.com/tests/ecovacs-t80s-omni/", kind: "lab", tier: "B", published: "2026-03-18", accessed: "2026-12-06", model_tested: "T80S Omni" },
+    { id: "S4", title: "Lavelab, test de l'Ecovacs Deebot T90 Pro Omni", url: "https://lavelab.com/tests/ecovacs-t90-pro-omni/", kind: "lab", tier: "B", published: "2026-04-23", accessed: "2026-12-06", model_tested: "T90 Pro Omni" },
+    { id: "S5", title: "Lavelab, test du Narwal Flow", url: "https://lavelab.com/tests/narwal-flow/", kind: "lab", tier: "B", published: "2025-10-23", accessed: "2026-12-06", model_tested: "Narwal Flow" },
+    { id: "S6", title: "Notebookcheck, test du Narwal Flow", url: "https://www.notebookcheck.net/Track-mop-and-hot-water-wiping-Narwal-Flow-robot-vacuum-review.1122909.0.html", kind: "lab", tier: "B", published: null, accessed: "2026-12-06", model_tested: "Narwal Flow", note: "affilié ; publication U (environ 2025-09) ; page tronquée, partiellement lue" },
+    { id: "S7", title: "Lavelab, test du Dreame L50 Ultra AE", url: "https://lavelab.com/tests/dreame-l50-ultra-ae/", kind: "lab", tier: "B", published: "2026-03-30", accessed: "2026-12-06", model_tested: "L50 Ultra AE" },
+    { id: "S8", title: "Lavelab, test du Dreame Aqua10 Ultra Roller Complete", url: "https://lavelab.com/tests/dreame-aqua10-ultra-roller-complete/", kind: "lab", tier: "B", published: "2025-10-20", accessed: "2026-12-06", model_tested: "Aqua10 Ultra Roller Complete" },
+    { id: "S9", title: "Lavelab, test du Roborock Qrevo Edge", url: "https://lavelab.com/tests/roborock-qrevo-edge/", kind: "lab", tier: "B", published: null, accessed: "2026-12-06", model_tested: "Qrevo Edge", note: "mis à jour 2026-12-03 ; publication U" },
+    { id: "S10", title: "Lavelab, « Les meilleurs aspirateurs robots laveurs »", url: "https://lavelab.com/meilleur-aspirateur-robot/", kind: "lab", tier: "B", published: null, accessed: "2026-12-06", model_tested: "classement (X60 Pro Ultra Complete en haut de gamme, L40 AE « meilleur pas cher »)", note: "affilié" },
+    { id: "S11", title: "Electro Dépôt, Dreame L40 Ultra AE", url: "https://www.electrodepot.fr/aspirateur-robot-dreame-l40-ultra-ae.html", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "réf. 10011577" },
+    { id: "S12", title: "Electro Dépôt, Dreame L10S Ultra Gen 3", url: "https://www.electrodepot.fr/aspirateur-robot-dreame-l10s-ultra-gen-3.html", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "réf. 10016676" },
+    { id: "S13", title: "Electro Dépôt, liste aspirateurs robots (X50 Ultra Complete 599 EUR, Aqua 10 Roller AE 469, Matrix10 Pro 559, MOVA S70 Roller 399)", url: "https://www.electrodepot.fr/maison-entretien-beaute/aspirateur/aspirateur-robot.html", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "pages produit" },
+    { id: "S14", title: "Ecovacs France, boutique, Deebot T80S Omni", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner/deebot-t80s-omni", kind: "brand", tier: "C", published: null, accessed: "2026-12-06", model_tested: "fiche de la marque" },
+    { id: "S15", title: "Ecovacs France, boutique, Deebot T90 Pro Omni Blanc", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner/deebot-t90-pro-omni-white", kind: "brand", tier: "C", published: null, accessed: "2026-12-06", model_tested: "fiche de la marque" },
+    { id: "S16", title: "Ecovacs France, liste boutique (T90 Max Pro Omni Care Kit 449 EUR, épuisé ; T90 Max Omni 399 EUR)", url: "https://www.ecovacs.com/fr/shop/deebot-robotic-vacuum-cleaner", kind: "brand", tier: "C", published: null, accessed: "2026-12-06", model_tested: "fiche de la marque" },
+    { id: "S17", title: "Boulanger, Narwal Flow (vendu et expédié par Boulanger)", url: "https://www.boulanger.com/ref/1228800", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "Narwal Flow" },
+    { id: "S18", title: "Boulanger, Dreame L50 Ultra AE", url: "https://www.boulanger.com/ref/1238294", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "L50 Ultra AE" },
+    { id: "S19", title: "Boulanger, Dreame Aqua10 Ultra Roller Complete", url: "https://www.boulanger.com/ref/1228329", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "Aqua10 Complete" },
+    { id: "S19b", title: "Annuaire des Entreprises, ECOVACS FRANCE (via l'API de recherche d'entreprises)", url: "https://recherche-entreprises.api.gouv.fr/search?q=830342226", kind: "registry", tier: "A", published: "registre", accessed: "2026-12-06", model_tested: null, note: "officiel" },
+    { id: "S20", title: "Boulanger, Roborock Qrevo Edge 5V1 (vendeur tiers « Electro Network »)", url: "https://www.boulanger.com/ref/1218743", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "Qrevo Edge 5V1" },
+    { id: "S21", title: "Boulanger, Dreame L40 Ultra AE Noir (vendeur tiers « Electro Network », 927,26 EUR)", url: "https://www.boulanger.com/ref/1228352", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "L40 Ultra AE" },
+    { id: "S22", title: "Boulanger, liste aspirateurs robots (pages 1 à 3) et pages produit cités", url: "https://www.boulanger.com/c/aspirateur-robot", kind: "merchant", tier: "C", published: null, accessed: "2026-12-06", model_tested: "divers" },
+    { id: "S23", title: "Roborock France, boutique officielle (Qrevo Edge 699,99 EUR épuisé ; Qrevo Edge 2 889,99 EUR)", url: "https://fr.roborock.com/products/roborock-qrevo-edge", kind: "brand", tier: "C", published: null, accessed: "2026-12-06", model_tested: "Qrevo Edge ; Edge 2" },
+    { id: "S24", title: "Recherche d'entreprises (API de l'État, miroir du répertoire SIRENE) : Boulanger, Narwal Trading HK, Dreame Technology Netherlands BV, Roborock, Zoomici", url: "https://recherche-entreprises.api.gouv.fr/search", kind: "registry", tier: "A", published: "registre", accessed: "2026-12-06", model_tested: null, note: "SIREN 347384570, 100559947, 951125624, 103179776, 991240300, 941038168, 922427265, 937649697, 431807486, 919442608" },
+    { id: "S25", title: "Trustpilot, ecovacs.com", url: "https://fr.trustpilot.com/review/ecovacs.com", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique", note: "lu au navigateur ; signal" },
+    { id: "S26", title: "Trustpilot, roborock.com", url: "https://fr.trustpilot.com/review/roborock.com", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique" },
+    { id: "S27", title: "Trustpilot, narwal.com", url: "https://fr.trustpilot.com/review/narwal.com", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique" },
+    { id: "S28", title: "Trustpilot, boulanger.com", url: "https://fr.trustpilot.com/review/boulanger.com", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique" },
+    { id: "S29", title: "Trustpilot, dreametech.com (lecture du premier passage) ; voir S35 pour dreame-technology.com", url: "https://fr.trustpilot.com/review/www.dreametech.com", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique" },
+    { id: "S30", title: "Trustpilot, electrodepot.fr (lecture complète, 2026-12-06)", url: "https://fr.trustpilot.com/review/www.electrodepot.fr", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique" },
+    { id: "S31", title: "RappelConso V2 (jeu de données ouvert, mis à jour le 2026-12-05 ; 19 347 lignes, dernière entrée 2026-11-27 : l'absence ne couvre que les rappels publiés jusqu'à cette date), via l'API tabulaire de data.gouv.fr", url: "https://www.data.gouv.fr/datasets/rappelconso-v2-rappels-de-produits", kind: "dataset", tier: "A", published: "2026-12-05", accessed: "2026-12-06", model_tested: "ressource 5a4e7174-657c-4920-af1f-3440a996837c", note: "officiel" },
+    { id: "S32", title: "Narwal, communiqué des 10 ans et reprise presse (TechNode)", url: "https://us.narwal.com/blogs/press/celebrates-10-years-of-innovation-bringing-smart-floor-care", kind: "brand", tier: "C", published: null, accessed: "2026-12-06", model_tested: null, note: "résultat de recherche, non ouvert" },
+    { id: "S33", title: "Wikipédia (en), Dreame Technology et Ecovacs", url: "https://en.wikipedia.org/wiki/Dreame_Technology", extra_urls: ["https://en.wikipedia.org/wiki/Ecovacs"], kind: "wiki", tier: "B", published: null, accessed: "2026-12-06", model_tested: null, note: "communautaire ; premier passage" },
+    { id: "S34", title: "Rapport du premier passage (300-400 EUR, même jour)", url: null, kind: "report", tier: null, published: "2026-12-06", accessed: "2026-12-06", model_tested: null, note: "scratchpad, robot-report.md ; réutilisé, voir le texte" },
+    { id: "S35", title: "Trustpilot, dreame-technology.com (1,6 ; 1 559 avis ; 81 % à 1 étoile ; non revendiqué ; 816 avis en 12 mois)", url: "https://fr.trustpilot.com/review/dreame-technology.com", kind: "review", tier: "C", published: null, accessed: "2026-12-06", model_tested: "boutique" },
+    { id: "S36", title: "iRobot France : fiches Roomba Plus 415, 515, 575 et Max 775 (navigation, station)", url: "https://www.irobot.fr/fr_FR/roomba-plus-515-combo/N285040.html", extra_urls: ["https://www.irobot.fr/fr_FR/roomba-plus-415-combo/G285040.html", "https://www.irobot.fr/fr_FR/roomba-plus-575-combo/R285040.html", "https://www.irobot.fr/fr_FR/roomba-max-775-combo/X285040.html"], kind: "brand", tier: "C", published: null, accessed: "2026-12-07", model_tested: "415, 515, 575, 775", note: "déclarations de marque : aucun volume de réservoir" },
+    { id: "S37", title: "Boulanger : fiches iRobot (réservoirs, vendeurs, prix)", url: "https://www.boulanger.com/c/aspirateur-robot/brand~irobot", extra_urls: ["https://www.boulanger.com/ref/9001054766", "https://www.boulanger.com/ref/9001054767", "https://www.boulanger.com/ref/1249273", "https://www.boulanger.com/ref/1249274"], kind: "merchant", tier: "C", published: null, accessed: "2026-12-07", model_tested: "415, 515, 575, 675", note: "fiches détaillées incohérentes pour le 505 ; vendeurs tiers de la place de marché non évalués" },
+    { id: "S38", title: "iRobot France : conditions de vente (vendeur iROBOT UK LTD)", url: "https://www.irobot.fr/fr_FR/terms-of-sale.html", kind: "brand", tier: "C", published: null, accessed: "2026-12-07", model_tested: null, note: "entité telle qu'imprimée par le vendeur ; registre non consulté" },
+    { id: "S39", title: "iRobot : communiqué de clôture de la transaction avec Picea (2026-01-23)", url: "https://media.irobot.com/2026-01-23-iRobot-Completes-Court-Supervised-Transaction-with-Picea,-Enabling-the-Next-Chapter-of-Growth", kind: "brand", tier: "C", published: "2026-01-23", accessed: "2026-12-07", model_tested: null, note: "ne dit rien de la garantie, de l'application ni des pièces en France" },
+    { id: "S40", title: "Trustpilot, irobot.fr (1,4 ; 44 avis ; 98 % à 1 étoile ; non revendiqué ; 41 avis en 12 mois)", url: "https://fr.trustpilot.com/review/www.irobot.fr", kind: "review", tier: "C", published: null, accessed: "2026-12-07", model_tested: "boutique", note: "lu au navigateur" },
+    { id: "S41", title: "Café du Geek : essais des Roomba Plus 575 Combo (8,3/10) et Max 775 Combo (8,5/10)", url: "https://lecafedugeek.fr/test-irobot-roomba-plus-575-combo-enfin-un-robot-de-grande-qualite-a-un-tout-petit-prix/", extra_urls: ["https://lecafedugeek.fr/test-aspirateur-robot-irobot-roomba-max-775-combo/"], kind: "lab", tier: "C", published: "2026-10", accessed: "2026-12-07", model_tested: "575, 775", note: "essai de presse, pas de protocole mesuré ; exemplaires éventuellement prêtés" }
+  ]
+};
+
+/* =====================================================================
+   LABELS: every visible string of the page chrome. TRANSLATE HERE to show
+   the page in the user's language (the report text itself is in REPORT).
+   ===================================================================== */
+const LABELS = {
+  pageTitle: "Rapport d'achat",
+  skipUnknown: "U",
+  confidence: { title: "Confiance globale", low: "Faible", medium: "Moyenne", high: "Élevée" },
+  facts: { date: "Date", budget: "Budget", category: "Catégorie", country: "Pays", horizon: "Horizon", ceiling: "plafond", tolerance: "tolérance" },
+  change: "Changement de besoin ou de budget",
+  need: { title: "Besoin et hypothèses", gates: "Indispensables (D1, éliminatoires)", assumptions: "Hypothèses" },
+  sections: {
+    verdicts: "Verdict", ladder: "Échelle de prix", scorecard: "Grille de notation", offers: "Offres",
+    trust: "Confiance : marque et vendeur", flags: "Alertes", candidates: "Fiches candidats",
+    changes: "Ce qui changerait le verdict", pages: "Pages à ouvrir (mode dégradé)", sources: "Sources"
+  },
+  nav: { verdicts: "Verdict", ladder: "Échelle", scorecard: "Notation", offers: "Offres", trust: "Confiance", flags: "Alertes", candidates: "Candidats", changes: "Ce qui changerait", pages: "Pages à ouvrir", sources: "Sources" },
+  verdictCards: { best_value: "Meilleur rapport qualité-prix", best_if_budget_allows: "Meilleur si le budget le permet", avoid: "À éviter", conditional: "Sous condition" },
+  sameAsBest: "Identique au meilleur rapport qualité-prix",
+  at: "chez", on: "le",
+  ladder: {
+    lead: "Le rail est à l'échelle du prix. Chaque liaison porte l'écart de prix et la couleur du verdict de la marche ; cliquez un nœud pour aller à sa fiche.",
+    railLabel: "Échelle de prix à l'échelle, du moins cher au plus cher",
+    axis: "Prix TTC", ceiling: "plafond", tolerance: "tolérance",
+    ifConfirmed: "si confirmé, se placerait ici",
+    legendRanked: "candidat classé", legendCond: "conditionnel (à confirmer)", legendDom: "dominé, retiré de l'échelle",
+    dominatedTitle: "Candidats dominés, retirés avant l'échelle", dominatedBy: "dominé par", lowConf: "confiance faible",
+    step: "Étape", gained: "Gagné (mesuré)", lost: "Perdu (mesuré)", claimed: "Annoncé, non mesuré",
+    none: "Rien de relevé.", unmeasuredTitle: "Marches sans mesure : non démontré, pas « sans valeur »", unmeasuredLead: "Pas de test du modèle exact, donc pas de verdict.",
+    sensitivity: "Sensibilité", condNote: "Candidats conditionnels", noLink: "sans lien"
+  },
+  verdictNames: { justified: "Justifié", partly: "Partiellement justifié", not_justified: "Non justifié", not_demonstrated: "Non démontré" },
+  matters: { essential: "Essentiel", useful: "Utile", irrelevant: "Sans intérêt", label: "Compte pour vous" },
+  scorecard: {
+    lead: "Chaque dimension est notée de 0 à 4 ; U (hachuré) signifie inconnu, jamais zéro. Cliquez sur une case (ou touchez-la, ou activez-la au clavier) pour voir ses sous-notes et ses sources.",
+    showExtra: "Afficher les candidats dominés, écartés ou non éligibles", scale: "Échelle", mean: "moy.",
+    hint: "Sélectionnez une case pour afficher le détail.", score: "Note", n: "n", conf: "Confiance", sub: "Sous-notes", src: "Sources", note: "Note", partial: "Partiel",
+    unrounded: "Moyenne non arrondie", criterion: "Critère", result: "Mesure", d1: "Adéquation (critères éliminatoires)",
+    nHelp: "n = nombre de sources indépendantes", uHelp: "U : inconnu (aucune preuve utilisable)"
+  },
+  guide: {
+    title: "Comment lire les notes",
+    rows: [
+      { t: "Note de 0 à 4", d: "0 mauvais (prouvé), 1 sous la moyenne, 2 acceptable, 3 bon, 4 excellent. Le 4 veut dire « haut de la catégorie » d'après une référence extérieure, jamais « meilleur que les autres candidats ». Seule la dimension D7 (coût par an) est relative à l'ensemble des candidats." },
+      { t: "U", d: "Inconnu : aucune preuve utilisable. Ce n'est ni 0 ni 2. Une fiche de marque seule ne suffit pas pour noter." },
+      { t: "n (par exemple n=2)", d: "Nombre de sources indépendantes derrière la note, pas le nombre d'avis ni de pages. n=1 : confiance faible ; n=2 : moyenne ; n=3 ou plus : élevée. Deux articles qui reprennent un même test comptent pour une source ; les miroirs d'un même registre comptent pour une ; les déclarations de la marque (fiche technique, indice déclaré) ne comptent pas." },
+      { t: "Confiance", d: "La lecture de n ci-dessus, plus la mention « provisoire » quand une vérification clé manque (par exemple l'âge légal de l'entité n'est pas vérifié)." },
+      { t: "D1", d: "PASS : confirmé. FAIL : confirmé non respecté, le candidat est écarté. UNVERIFIED : non confirmé, jamais traité comme réussi ; le candidat reste « conditionnel »." },
+      { t: "Niveaux T0 à T4", d: "Confiance dans la marque (D4) et le vendeur (D5), selon l'âge légal de l'entité, plafonnée par le pire signal négatif :", list: [
+        "T0 : non identifiable, en liquidation ou fraude documentée.",
+        "T1 : entité de moins de 2 ans, ou problème grave (sauvegarde, propriété opaque, litiges non résolus).",
+        "T2 : 2 à 5 ans, ou signaux minces ou mitigés (comptes fragiles, avis Trustpilot défavorables).",
+        "T3 : 5 à 10 ans, ou après-vente peu documentée ou rappels mal gérés.",
+        "T4 : plus de 10 ans, comptes sains, aucun rappel mal géré, avis indépendants solides, présence locale."
+      ] },
+      { t: "Modèle testé", d: "Exact : même référence ou matériel identique. Voisin : même famille mais des différences ; il compte au plus n=1 et jamais pour la dominance. Sans rapport : ignoré." },
+      { t: "États de vérification", d: "Chaque vérification a un de ces états :", list: [
+        "VERIFIED-PRESENT : vérifié, trouvé.",
+        "VERIFIED-ABSENT : vérifié, rien n'existe (seul état qui peut fonder un veto « introuvable »).",
+        "NOT-CHECKED : non vérifié (page inaccessible ou hors d'atteinte), pas « rien trouvé » ; compte comme U et baisse la confiance."
+      ] }
+    ]
+  },
+  dims: {
+    D1: "D1 Adéquation", D2: "D2 Performance mesurée", D3: "D3 Durabilité et réparabilité", D4: "D4 Confiance marque",
+    D5: "D5 Confiance vendeur", D6: "D6 Avis des propriétaires", D7: "D7 Coût par an", D8: "D8 Support et longévité"
+  },
+  d1: { PASS: "PASS", FAIL: "FAIL", UNVERIFIED: "UNVERIFIED" },
+  offers: {
+    cand: "Candidat", seller: "Vendeur", type: "Type de vendeur", match: "Correspondance du test", price: "Prix", taxDelivery: "Taxes et livraison",
+    date: "Date", stock: "En stock", ref: "Éligibilité", yes: "Oui", no: "Non", link: "Lien",
+    best: "Meilleur prix", thisOffer: "Cette offre", noLink: "sans lien", button: "Offres", listTitle: "Toutes les offres pour",
+    eligible: "Éligible", notEligible: "Non éligible", openPage: "Ouvrir la page", refShort: "référence", at: "chez",
+    allLead: "Toutes les offres trouvées, par candidat : l'offre de référence (la moins chère éligible) d'abord, les offres non éligibles en dernier avec leur raison. Un lien ouvre la page produit où le prix a été lu à la date indiquée.",
+    spread: "Écart de prix entre vendeurs", min: "min", median: "médiane", max: "max", history: "Historique de prix", caption: "Offres par candidat et vendeur",
+    excludedTitle: "Considérés et écartés", reason: "Raison"
+  },
+  sellerTypes: { brand_store: "Boutique de marque", retailer: "Enseigne", marketplace: "Place de marché (tiers)" },
+  matchNames: { exact: "Modèle exact", sibling: "Modèle voisin" },
+  status: { ranked: "Classé", dominated: "Dominé", conditional: "Conditionnel", excluded: "Écarté", ineligible: "Non éligible" },
+  trust: {
+    brand: "Marque", seller: "Vendeur", level: "Niveau", provisional: "provisoire", forCands: "Concerne", launch: "Fondée ou lancée",
+    rating: "note", reviews: "avis", claimed: "profil revendiqué", invited: "avis sollicités", last12: "avis en 12 mois", read: "lu le",
+    oneStar: "1 étoile", fiveStar: "5 étoiles", themes: "Thèmes récurrents", yes: "oui", no: "non",
+    sentence: "Le niveau reflète la vérifiabilité de l'entité, pas l'ancienneté industrielle.",
+    integrityTitle: "Fiabilité des avis, par plateforme", platform: "Plateforme", level2: "Niveau", result: "Résultat", volume: "Volume", invitedShare: "Part d'avis sollicités", notes: "Notes", na: "Non concerné",
+    shop: "boutique", product: "produit"
+  },
+  integrity: { PASS: "PASS", FAIL: "FAIL", INCONCLUSIVE: "INCONCLUSIVE", "NOT-CHECKED": "NOT-CHECKED" },
+  flags: {
+    hard: "Bloquantes (veto)", soft: "Avertissements", checks: "États des vérifications", check: "Vérification",
+    noneHard: "Aucune alerte bloquante relevée.", candidate: "Candidat"
+  },
+  check: { "VERIFIED-PRESENT": "VERIFIED-PRESENT", "VERIFIED-ABSENT": "VERIFIED-ABSENT", "NOT-CHECKED": "NOT-CHECKED" },
+  candidates: {
+    d1: "D1", offer: "Offre", scores: "Notes", trust: "Confiance", flags: "Alertes", brandTrust: "Marque", sellerTrust: "Vendeur",
+    note: "Remarque", noFlags: "Aucune alerte relevée.", ref: "Offre de référence"
+  },
+  pages: { lead: "Pages qui n'ont pas pu être lues, avec ce qu'il faut y lire (une seule demande groupée)." },
+  sources: {
+    id: "Id", title: "Titre", kind: "Nature", tier: "Rang", tested: "Modèle ou révision testé", published: "Publié", accessed: "Consulté", link: "Lien",
+    caption: "Sources", open: "ouvrir", noUrl: "sans lien", tierHelp: "A : officiel ou labo indépendant. B : mesures ou presse spécialisée. C : marchand, marque ou signal.",
+    kinds: { lab: "test", merchant: "marchand", brand: "marque", registry: "registre", review: "avis", dataset: "données ouvertes", wiki: "encyclopédie", report: "rapport", press: "presse" }
+  },
+  footer: {
+    date: "Recherche menée le",
+    honesty: "Les faits et les inférences sont étiquetés dans les données ; ce qui est inconnu est affiché U et jamais remplacé par une valeur. Ce rapport aide à décider, il ne remplace pas la lecture des pages marchandes avant achat."
+  },
+  language: "Langue", unknown: "U"
+};
+
+/* =====================================================================
+   RENDER (no need to edit below this line when filling a new report)
+   ===================================================================== */
+(function () {
+  "use strict";
+  var R = REPORT, M = R.meta, U = "U";
+  var LANG = M.language || "fr";
+  var C = {}, S = {};
+  R.candidates.forEach(function (c) { C[c.id] = c; });
+  (R.sources || []).forEach(function (s) { S[s.id] = s; });
+  /* offers: c.offers[] is the full list; c.offer is derived = the reference offer ("best price") */
+  function byPrice(a, b) { return a.price - b.price; }
+  R.candidates.forEach(function (c) {
+    c.offers = Array.isArray(c.offers) ? c.offers : [];
+    c.offer = c.offers.filter(function (o) { return o.is_reference; })[0]
+      || c.offers.filter(function (o) { return o.eligible === true; }).sort(byPrice)[0] || c.offers[0] || null;
+  });
+
+  /* ---- helpers: DOM only, text always through text nodes (no innerHTML) ---- */
+  function T(path) {
+    var v = path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, LABELS);
+    return v == null ? path : v;
+  }
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    build(n, attrs, Array.prototype.slice.call(arguments, 2));
+    return n;
+  }
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function sv(tag, attrs) {
+    var n = document.createElementNS(SVGNS, tag);
+    build(n, attrs, Array.prototype.slice.call(arguments, 2));
+    return n;
+  }
+  function build(n, attrs, kids) {
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === "class") n.setAttribute("class", v);
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : String(v));
+    });
+    (function add(list) {
+      list.forEach(function (c) {
+        if (c == null || c === false) return;
+        if (Array.isArray(c)) return add(c);
+        n.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+      });
+    })(kids);
+  }
+  function nf(x, max) {
+    if (x == null || x === "") return U;
+    if (typeof x !== "number") return String(x);
+    return new Intl.NumberFormat(LANG, { maximumFractionDigits: max == null ? 2 : max }).format(x);
+  }
+  function money(p, cur) { return p == null ? U : nf(p) + " " + (cur || ""); }
+  function safeUrl(u) {
+    try { var x = new URL(String(u)); return (x.protocol === "http:" || x.protocol === "https:") ? x.href : null; }
+    catch (e) { return null; }
+  }
+  function sidLink(id) {
+    if (S[id]) return el("a", { "class": "sid", href: "#" + id, title: S[id].title }, id);
+    if (window.console) console.warn("Unknown source id: " + id);
+    return el("span", { "class": "sid sid-missing", title: "Unknown source id" }, id);
+  }
+  function sids(ids) {
+    if (!ids || !ids.length) return null;
+    var w = el("span", { "class": "sids" });
+    ids.forEach(function (id, i) { if (i) w.appendChild(document.createTextNode(", ")); w.appendChild(sidLink(id)); });
+    return w;
+  }
+  /* free text with source ids turned into links */
+  function rich(text) {
+    var f = document.createDocumentFragment();
+    if (text == null) return f;
+    var s = String(text), re = /\bS\d{1,3}b?\b/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (!S[m[0]]) continue;
+      f.appendChild(document.createTextNode(s.slice(last, m.index)));
+      f.appendChild(sidLink(m[0]));
+      last = m.index + m[0].length;
+    }
+    f.appendChild(document.createTextNode(s.slice(last)));
+    return f;
+  }
+  function chip(kind, text, title) { return el("span", { "class": "chip k-" + kind, title: title }, text); }
+  function scoreChip(score) {
+    if (score == null || score === U) return el("span", { "class": "score s-u", title: T("scorecard.score") + ": U" }, U);
+    return el("span", { "class": "score s-" + Math.max(0, Math.min(4, Math.round(Number(score)))) }, nf(score, 0));
+  }
+  function d1Chip(state) {
+    var k = state === "PASS" ? "good" : state === "FAIL" ? "crit" : "warn";
+    return chip(k, T("d1." + state), state);
+  }
+  function checkChip(state) {
+    var k = state === "VERIFIED-PRESENT" ? "present" : state === "VERIFIED-ABSENT" ? "absent" : "nc";
+    return chip(k, T("check." + state), state);
+  }
+  function verdictChip(v) {
+    var k = v === "justified" ? "good" : v === "partly" ? "warn" : v === "not_justified" ? "crit" : "unk";
+    return chip(k, T("verdictNames." + v));
+  }
+  function cName(c) { return c ? c.name : U; }
+  function cShort(c) { return c ? (c.short || c.name) : U; }
+  function offerLine(o) {
+    if (!o) return null;
+    return [money(o.price, o.currency), o.seller, o.date].filter(Boolean).join(" · ");
+  }
+  /* ---- offers: best-price link + Offers disclosure, reused wherever a model is named ---- */
+  function sortedOffers(c) {
+    var rank = function (o) { return o.is_reference ? 0 : o.eligible === true ? 1 : o.eligible == null ? 2 : 3; };
+    return c.offers.slice().sort(function (a, b) { return rank(a) - rank(b) || a.price - b.price; });
+  }
+  function bestLink(c, o, key) {
+    o = o || c.offer; if (!o) return null;
+    var txt = T(key || "offers.best") + " : " + money(o.price, o.currency) + " " + T("at") + " " + o.seller + (o.date ? " (" + o.date + ")" : "");
+    var u = o.url && safeUrl(o.url);
+    if (!u) return el("span", { "class": "bp bp-nolink" }, txt, " ", chip("unk", T("offers.noLink")));
+    return el("a", { "class": "bp", href: u, rel: "noopener noreferrer", title: T("offers.openPage") }, txt + " ↗");
+  }
+  function offerItem(o, cur) {
+    var u = o.url && safeUrl(o.url);
+    var elig = o.eligible === true ? chip("good", T("offers.eligible")) : o.eligible === false ? chip("warn", T("offers.notEligible")) : chip("unk", U);
+    var meta = [T("sellerTypes." + o.seller_type), o.date, T("offers.stock") + " : " + (o.in_stock || U)].filter(Boolean).join(" · ");
+    return el("li", { "class": "oi" + (o.is_reference ? " ref" : "") + (o.eligible === false ? " inel" : "") },
+      el("div", { "class": "oi-main" }, el("b", { "class": "num" }, money(o.price, o.currency || cur)), o.seller, " ", o.is_reference ? chip("accent", T("offers.refShort")) : null),
+      el("div", { "class": "oi-meta" }, meta, o.tax_delivery ? " · " + o.tax_delivery : ""),
+      el("div", { "class": "oi-elig" }, elig, " ", o.eligible === false && o.ineligible_reason ? rich(o.ineligible_reason) : null, o.note ? [" ", rich(o.note)] : null, o.sources && o.sources.length ? [" ", sids(o.sources)] : null),
+      el("div", { "class": "oi-link" }, u ? el("a", { href: u, rel: "noopener noreferrer" }, T("offers.openPage") + " ↗") : chip("unk", T("offers.noLink"))));
+  }
+  function offerList(c) {
+    return el("ul", { "class": "offer-list", "aria-label": T("offers.listTitle") + " " + cName(c) }, sortedOffers(c).map(function (o) { return offerItem(o, (M.budget || {}).currency || "EUR"); }));
+  }
+  var popups = [], closeHooks = [];
+  function offersPop(c) {
+    if (!c.offers.length) return null;
+    var d = el("details", { "class": "offers-pop" }, el("summary", null, T("offers.button") + " (" + c.offers.length + ")"), offerList(c));
+    d.addEventListener("toggle", function () {
+      if (!d.open) return;
+      popups.forEach(function (x) { if (x !== d) x.removeAttribute("open"); });
+      closeHooks.forEach(function (f) { f(); });
+    });
+    popups.push(d);
+    return d;
+  }
+  function offerBlock(c, withName) {
+    if (!c || !c.offer) return null;
+    return el("div", { "class": "oblk" }, withName ? el("b", { "class": "on" }, cShort(c)) : null, bestLink(c), offersPop(c));
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    popups.forEach(function (d) {
+      if (!d.open) return;
+      var back = d.contains(document.activeElement);
+      d.removeAttribute("open");
+      if (back) d.querySelector("summary").focus();
+    });
+    closeHooks.forEach(function (f) { f(true); });
+  });
+  function sec(id, titleKey) {
+    var h = el("h2", null, T("sections." + titleKey));
+    var s = el("section", { "class": "sec", id: "sec-" + id, "aria-labelledby": "h-" + id });
+    h.id = "h-" + id;
+    s.appendChild(h);
+    build(s, null, Array.prototype.slice.call(arguments, 2));
+    return s;
+  }
+  function scrollBox(table) { return el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": table.getAttribute("data-label") || "" }, table); }
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- header ---- */
+  function renderHeader() {
+    var b = M.budget || {}, cur = b.currency || "EUR";
+    var head = document.getElementById("masthead");
+    var budgetText = money(b.min, "") + " – " + money(b.max, cur);
+    var extra = [];
+    if (b.ceiling != null) extra.push(T("facts.ceiling") + " " + money(b.ceiling, cur));
+    if (b.tolerance != null) extra.push(T("facts.tolerance") + " " + money(b.tolerance, cur));
+    head.appendChild(el("div", { "class": "kicker" }, [M.category, M.date].filter(Boolean).join(" · ")));
+    head.appendChild(el("h1", null, M.title));
+    var facts = el("dl", { "class": "facts" });
+    [[T("facts.date"), M.date], [T("facts.budget"), budgetText + (extra.length ? " (" + extra.join(" ; ") + ")" : "")],
+     [T("facts.category"), M.category], [T("facts.country"), M.country], [T("facts.horizon"), M.horizon]].forEach(function (p) {
+      if (p[1]) facts.appendChild(el("div", null, el("dt", null, p[0]), el("dd", null, p[1])));
+    });
+    head.appendChild(facts);
+    var cf = M.confidence;
+    if (cf) {
+      var lv = cf.level, idx = lv === "high" ? 3 : lv === "medium" ? 2 : 1;
+      var pill = el("span", { "class": "pill " + lv }, T("confidence.title") + " : " + T("confidence." + lv),
+        el("span", { "class": "seg", "aria-hidden": "true" }, [1, 2, 3].map(function (i) { return el("i", { "class": i <= idx ? "on" : "" }); })));
+      var box = el("div", { "class": "conf" }, pill,
+        cf.reasons && cf.reasons.length ? el("ul", null, cf.reasons.map(function (r) { return el("li", null, rich(r)); })) : el("span"),
+        cf.coverage_line ? el("p", { "class": "cov" }, rich(cf.coverage_line)) : null);
+      head.appendChild(box);
+    }
+    if (M.change_notice) head.appendChild(el("div", { "class": "notice", role: "note" }, el("strong", null, T("change")), rich(M.change_notice)));
+    if ((M.gates && M.gates.length) || (M.assumptions && M.assumptions.length)) {
+      var d = el("details", { "class": "need" }, el("summary", null, T("need.title")));
+      if (M.gates && M.gates.length) { d.appendChild(el("h3", { "class": "sr" }, T("need.gates"))); d.appendChild(el("p", { "class": "muted" }, T("need.gates"))); d.appendChild(el("ul", null, M.gates.map(function (g) { return el("li", null, rich(g)); }))); }
+      if (M.assumptions && M.assumptions.length) { d.appendChild(el("p", { "class": "muted" }, T("need.assumptions"))); d.appendChild(el("ul", null, M.assumptions.map(function (g) { return el("li", null, rich(g)); }))); }
+      head.appendChild(d);
+    }
+  }
+
+  /* ---- verdict strip ---- */
+  function vItem(v, extraConfirm) {
+    var c = v.candidate ? C[v.candidate] : null, o = v.offer || (c && c.offer);
+    var link = v.offer ? el("div", { "class": "oblk" }, bestLink(c || { offer: o }, o, "offers.thisOffer")) : (c ? offerBlock(c) : null);
+    return el("div", { "class": "vi" }, el("b", null, v.label || cName(c)),
+      link,
+      v.same_as_best_value ? el("div", { "class": "offer" }, T("sameAsBest")) : null,
+      el("p", null, rich(v.reason)), v.confirm ? el("div", { "class": "confirm" }, rich(v.confirm)) : null);
+  }
+  function renderVerdicts() {
+    var V = R.verdicts; if (!V) return null;
+    var grid = el("div", { "class": "vgrid" });
+    function card(cls, key, items) {
+      if (!items || !items.length) return;
+      grid.appendChild(el("article", { "class": "vcard " + cls }, el("h3", null, T("verdictCards." + key)), items.map(vItem)));
+    }
+    card("good", "best_value", V.best_value ? [V.best_value] : null);
+    card("accent", "best_if_budget_allows", V.best_if_budget_allows ? [V.best_if_budget_allows] : null);
+    card("crit", "avoid", V.avoid);
+    card("warn", "conditional", V.conditional);
+    return sec("verdicts", "verdicts", grid);
+  }
+
+  /* ---- price ladder ---- */
+  var stepEls = {};
+  function stepIndexFor(id) {
+    var s = R.ladder.steps, i = s.findIndex(function (x) { return x.to === id; });
+    return i >= 0 ? i : s.findIndex(function (x) { return x.from === id; });
+  }
+  function focusStep(id) {
+    var i = stepIndexFor(id); if (i < 0) return;
+    var n = stepEls[i]; if (!n) return;
+    Object.keys(stepEls).forEach(function (k) { stepEls[k].classList.remove("flash"); });
+    n.classList.add("flash");
+    n.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    n.focus({ preventScroll: true });
+  }
+  function ladderModel() {
+    var L = R.ladder, ids = [];
+    L.steps.forEach(function (s) { [s.from, s.to].forEach(function (i) { if (C[i] && ids.indexOf(i) < 0) ids.push(i); }); });
+    var nodes = ids.map(function (i) { return C[i]; }).sort(function (a, b) { return a.offer.price - b.offer.price; });
+    var doms = (L.dominated || []).map(function (d) { return { d: d, c: C[d.candidate], by: C[d.by] }; }).filter(function (x) { return x.c; });
+    var b = M.budget || {}, vals = nodes.map(function (c) { return c.offer.price; }).concat(doms.map(function (x) { return x.c.offer.price; }));
+    [b.min, b.ceiling, b.tolerance].forEach(function (v) { if (v != null) vals.push(v); });
+    var lo = Math.floor(Math.min.apply(null, vals) / 50) * 50, hi = Math.ceil(Math.max.apply(null, vals) / 50) * 50;
+    if (hi <= lo) hi = lo + 50;
+    var cur = (nodes[0] && nodes[0].offer.currency) || b.currency || "EUR";
+    var links = nodes.slice(1).map(function (n, i) {
+      var a = nodes[i], st = L.steps.find(function (s) { return s.from === a.id && s.to === n.id; });
+      return { a: a, b: n, st: st, v: st ? st.verdict : "none" };
+    });
+    return { nodes: nodes, doms: doms, lo: lo, hi: hi, cur: cur, links: links, b: b };
+  }
+  function deltaText(st, a, b, cur) {
+    var d = st && st.delta != null ? st.delta : b.offer.price - a.offer.price;
+    return (d > 0 ? "+" : "") + nf(d) + " " + cur;
+  }
+  function isBest(c) {
+    var V = R.verdicts || {};
+    return (V.best_value && V.best_value.candidate === c.id) || (V.best_if_budget_allows && V.best_if_budget_allows.candidate === c.id);
+  }
+  function rail(m) {
+    var W = 1000, x0 = 48, x1 = W - 48, LINE = 100, AXIS = 196;
+    var H = m.doms.length ? 262 + 34 * m.doms.length + 22 : 248;
+    var X = function (p) { return x0 + (p - m.lo) / (m.hi - m.lo) * (x1 - x0); };
+    var svg = sv("svg", { "class": "rail", viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": T("ladder.railLabel") });
+    svg.appendChild(sv("defs", null, sv("pattern", { id: "tolhatch", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, sv("line", { x1: 0, y1: 0, x2: 0, y2: 8, "class": "hatch-line", "stroke-width": 2 }))));
+    var b = m.b;
+    if (b.ceiling != null && b.tolerance != null && b.tolerance > b.ceiling)
+      svg.appendChild(sv("rect", { "class": "tol", x: X(b.ceiling), y: 28, width: X(b.tolerance) - X(b.ceiling), height: AXIS - 28 }));
+    svg.appendChild(sv("line", { "class": "axis", x1: x0, y1: AXIS, x2: x1, y2: AXIS }));
+    for (var p = m.lo; p <= m.hi; p += 50) {
+      svg.appendChild(sv("line", { "class": "tk", x1: X(p), y1: AXIS, x2: X(p), y2: AXIS + 6 }));
+      svg.appendChild(sv("text", { "class": "tick", x: X(p), y: AXIS + 22, "text-anchor": "middle" }, nf(p, 0)));
+    }
+    svg.appendChild(sv("text", { "class": "tick", x: x0, y: AXIS + 42 }, T("ladder.axis") + " (" + m.cur + ")"));
+    if (b.ceiling != null) {
+      svg.appendChild(sv("line", { "class": "ceil", x1: X(b.ceiling), y1: 24, x2: X(b.ceiling), y2: AXIS }));
+      svg.appendChild(sv("text", { "class": "ceil-t", x: X(b.ceiling) - 6, y: 22, "text-anchor": "end" }, T("ladder.ceiling") + " " + nf(b.ceiling, 0)));
+      if (b.tolerance != null && b.tolerance > b.ceiling) svg.appendChild(sv("text", { "class": "tol-t", x: X(b.ceiling) + 6, y: 22 }, T("ladder.tolerance") + " " + nf(b.tolerance, 0)));
+    }
+    m.links.forEach(function (l) {
+      var xa = X(l.a.offer.price), xb = X(l.b.offer.price), mid = (xa + xb) / 2, v = l.v;
+      svg.appendChild(sv("line", { "class": "conn v-" + v, x1: xa, y1: LINE, x2: xb, y2: LINE }));
+      svg.appendChild(sv("text", { "class": "delta v-" + v, x: mid, y: LINE - 14, "text-anchor": "middle" }, deltaText(l.st, l.a, l.b, m.cur)));
+      if (xb - xa > 140 && v !== "none") svg.appendChild(sv("text", { "class": "vword v-" + v, x: mid, y: LINE + 24, "text-anchor": "middle" }, T("verdictNames." + v)));
+    });
+    m.nodes.forEach(function (c, i) {
+      var x = X(c.offer.price), above = i % 2 === 0, cond = c.status === "conditional";
+      var g = sv("g", { "class": "node" + (cond ? " cond" : "") + (isBest(c) ? " best" : ""), tabindex: 0, role: "link", "aria-label": cName(c) + ", " + money(c.offer.price, c.offer.currency) + (cond ? ", " + T("ladder.legendCond") : ""), onclick: function () { focusStep(c.id); }, onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusStep(c.id); } } });
+      g.appendChild(sv("circle", { cx: x, cy: LINE, r: isBest(c) ? 11 : 9 }));
+      var ty = above ? [LINE - 70, LINE - 52, LINE - 88] : [LINE + 44, LINE + 60, LINE + 92];
+      var ly = above ? LINE - 34 : LINE + 76, bu = c.offer.url && safeUrl(c.offer.url);
+      g.appendChild(sv("text", { "class": "t-name", x: x, y: ty[0] + (above ? 0 : 0), "text-anchor": "middle" }, cShort(c)));
+      g.appendChild(sv("text", { "class": "t-price", x: x, y: ty[1], "text-anchor": "middle" }, money(c.offer.price, c.offer.currency)));
+      if (cond) g.appendChild(sv("text", { "class": "t-sub", x: x, y: ty[2], "text-anchor": "middle" }, T("ladder.ifConfirmed")));
+      if (bu) g.appendChild(sv("a", { href: bu, rel: "noopener noreferrer", onclick: function (e) { e.stopPropagation(); }, onkeydown: function (e) { e.stopPropagation(); } }, sv("text", { x: x, y: ly, "text-anchor": "middle" }, T("offers.best") + " ↗")));
+      else g.appendChild(sv("text", { "class": "nolink", x: x, y: ly, "text-anchor": "middle" }, T("offers.noLink")));
+      svg.appendChild(g);
+    });
+    if (m.doms.length) {
+      svg.appendChild(sv("text", { "class": "tick", x: x0, y: 266 }, T("ladder.dominatedTitle")));
+      m.doms.forEach(function (x, i) {
+        var px = X(x.c.offer.price), y = 286 + i * 34;
+        svg.appendChild(sv("line", { "class": "dom-guide", x1: px, y1: AXIS + 8, x2: px, y2: y - 16 }));
+        svg.appendChild(sv("circle", { "class": "dom-dot", cx: px, cy: y - 10, r: 6 }));
+        var rightSide = px > W * 0.6;
+        svg.appendChild(sv("text", { "class": "t-dom", x: rightSide ? px - 14 : px + 14, y: y - 6, "text-anchor": rightSide ? "end" : "start" }, cShort(x.c) + " · " + money(x.c.offer.price, x.c.offer.currency) + " · " + T("ladder.dominatedBy") + " " + cShort(x.by)));
+      });
+    }
+    return svg;
+  }
+  function timeline(m) {
+    var ol = el("ol", { "class": "timeline" });
+    m.nodes.forEach(function (c, i) {
+      var cond = c.status === "conditional";
+      var p = (c.offer.price - m.lo) / (m.hi - m.lo) * 100, q = m.b.ceiling != null ? (m.b.ceiling - m.lo) / (m.hi - m.lo) * 100 : null;
+      var pos = el("div", { "class": "pos", style: "--p:" + p.toFixed(1) + "%;" + (q != null ? "--q:" + q.toFixed(1) + "%" : ""), "aria-hidden": "true" }, el("i"), q != null ? el("b") : null);
+      var nm = el("span", { "class": "nm", "data-cond": T("ladder.ifConfirmed") }, cShort(c));
+      ol.appendChild(el("li", { "class": "t-node" + (cond ? " cond" : "") }, el("button", { type: "button", onclick: function () { focusStep(c.id); } }, nm, el("span", { "class": "pr" }, money(c.offer.price, c.offer.currency)), pos), offerBlock(c)));
+      var l = m.links[i];
+      if (l) ol.appendChild(el("li", { "class": "t-link v-" + l.v }, el("span", { "class": "d" }, deltaText(l.st, l.a, l.b, m.cur)), l.v !== "none" ? el("span", { "class": "w" }, T("verdictNames." + l.v)) : null));
+    });
+    return ol;
+  }
+  function legend() {
+    var ul = el("ul", { "class": "legend", "aria-label": "Legend" });
+    ["justified", "partly", "not_justified", "not_demonstrated"].forEach(function (v) { ul.appendChild(el("li", null, el("span", { "class": "sw v-" + v }), T("verdictNames." + v))); });
+    ul.appendChild(el("li", null, el("span", { "class": "nd" }), T("ladder.legendRanked")));
+    ul.appendChild(el("li", null, el("span", { "class": "nd cond" }), T("ladder.legendCond")));
+    ul.appendChild(el("li", null, el("span", { "class": "nd dom" }), T("ladder.legendDom")));
+    return ul;
+  }
+  function stepCard(s, i) {
+    var a = C[s.from], b = C[s.to], cur = (b && b.offer.currency) || "EUR";
+    var card = el("article", { "class": "step v-" + s.verdict, id: "step-" + (i + 1), tabindex: "-1", "aria-labelledby": "step-h-" + (i + 1) });
+    stepEls[i] = card;
+    var h = el("h3", { id: "step-h-" + (i + 1) }, el("span", { "class": "n" }, T("ladder.step") + " " + (i + 1)), cShort(a) + " → " + cShort(b));
+    card.appendChild(el("header", null, h, el("span", { "class": "d" }, deltaText(s, a, b, cur)), verdictChip(s.verdict),
+      s.matters ? chip("plain", T("matters.label") + " : " + T("matters." + s.matters)) : null));
+    var kinds = [["gain", "b-gain", "ladder.gained"], ["loss", "b-loss", "ladder.lost"], ["claimed", "b-claimed", "ladder.claimed"]];
+    var grid = el("div", { "class": "buys" });
+    kinds.forEach(function (k) {
+      var items = (s.buys || []).filter(function (x) { return x.kind === k[0]; });
+      grid.appendChild(el("section", { "class": k[1] }, el("h4", null, T(k[2])),
+        items.length ? el("ul", null, items.map(function (x) { return el("li", null, rich(x.text), " ", sids(x.sources)); })) : el("p", { "class": "muted" }, T("ladder.none"))));
+    });
+    card.appendChild(el("div", { "class": "step-offers" }, offerBlock(a, true), offerBlock(b, true)));
+    card.appendChild(grid);
+    if (s.note) card.appendChild(el("p", { "class": "foot" }, rich(s.note)));
+    return card;
+  }
+  function renderLadder() {
+    var L = R.ladder; if (!L || !L.steps || !L.steps.length) return null;
+    var m = ladderModel(), kids = [];
+    kids.push(el("p", { "class": "lead" }, T("ladder.lead")), legend());
+    kids.push(el("div", { "class": "rail-wrap" }, rail(m)),
+      el("ul", { "class": "rail-offers", "aria-label": T("offers.listTitle") }, m.nodes.map(function (c) { return el("li", null, offerBlock(c, true)); })), timeline(m));
+    if (m.doms.length) {
+      kids.push(el("div", { "class": "dominated" }, el("h3", null, T("ladder.dominatedTitle")),
+        el("ul", null, m.doms.map(function (x) {
+          return el("li", null, el("b", { "class": "struck" }, cName(x.c)), " (" + money(x.c.offer.price, x.c.offer.currency) + ") " + T("ladder.dominatedBy") + " ", el("b", null, cName(x.by)), x.d.low_confidence ? " [" + T("ladder.lowConf") + "]" : "", " : ", rich(x.d.reason));
+        }))));
+    }
+    if (L.conditional_note) kids.push(el("p", { "class": "callout" }, el("b", null, T("ladder.condNote") + " : "), rich(L.conditional_note)));
+    if (L.sensitivity_line) kids.push(el("p", { "class": "callout warn" }, el("b", null, T("ladder.sensitivity") + " : "), rich(L.sensitivity_line)));
+    kids.push(el("div", { "class": "steps" }, L.steps.map(stepCard)));
+    if (L.notes && L.notes.length) kids.push(el("div", { "class": "unmeasured" }, el("ul", null, L.notes.map(function (n) { return el("li", null, rich(n)); }))));
+    if (L.unmeasured && L.unmeasured.length) {
+      kids.push(el("div", { "class": "unmeasured" }, el("h3", null, T("ladder.unmeasuredTitle")), el("p", { "class": "muted" }, T("ladder.unmeasuredLead")),
+        el("ul", null, L.unmeasured.map(function (u) { return el("li", null, el("b", null, u.name), " (" + money(u.price, (M.budget || {}).currency || "EUR") + ") : ", rich(u.claim), " ", sids(u.sources)); }))));
+    }
+    return sec("ladder", "ladder", kids);
+  }
+
+  /* ---- scorecard ---- */
+  var DIMS = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"];
+  function isExtra(c) { return c.status === "dominated" || c.status === "excluded" || c.status === "ineligible"; }
+  function cellData(c, d) { return d === "D1" ? c.d1 : ((c.scores || {})[d] || { score: U, sources: [] }); }
+  function buildDock(c, d) {
+    var x = cellData(c, d), box = el("div");
+    box.appendChild(el("h3", null, cName(c) + " · " + T("dims." + d)));
+    var dl = el("dl");
+    function add(k, v) { if (v != null && v !== "") dl.appendChild(el("div", null, el("dt", null, k), el("dd", null, v))); }
+    if (d === "D1") add(T("scorecard.score"), d1Chip(x ? x.state : "UNVERIFIED"));
+    else {
+      add(T("scorecard.score"), x.score == null || x.score === U ? el("span", null, scoreChip(x.score), el("span", { "class": "note-n" }, T("scorecard.uHelp"))) : scoreChip(x.score));
+      if (x.unrounded != null) add(T("scorecard.unrounded"), nf(x.unrounded));
+      if (x.n != null) add(T("scorecard.n"), el("span", null, "n=" + x.n, el("span", { "class": "note-n" }, T("scorecard.nHelp"))));
+      if (x.confidence) add(T("scorecard.conf"), x.confidence);
+      if (x.partial) add(T("scorecard.partial"), x.partial);
+    }
+    box.appendChild(dl);
+    if (x && x.note) box.appendChild(el("p", null, rich(x.note)));
+    if (x && x.subscores && x.subscores.length) {
+      var tb = el("table", { "data-label": T("scorecard.sub") }, el("thead", null, el("tr", null, el("th", { scope: "col" }, T("scorecard.criterion")), el("th", { scope: "col" }, T("scorecard.result")), el("th", { scope: "col" }, T("scorecard.score")), el("th", { scope: "col" }, T("scorecard.src")))),
+        el("tbody", null, x.subscores.map(function (r) { return el("tr", null, el("th", { scope: "row" }, r.label), el("td", null, rich(r.text)), el("td", null, r.score != null ? scoreChip(r.score) : U), el("td", null, sids(r.sources))); })));
+      box.appendChild(scrollBox(tb));
+    }
+    var sc = x && x.sources && x.sources.length ? sids(x.sources) : null;
+    box.appendChild(el("p", { "class": "muted" }, T("scorecard.src") + " : ", sc || U));
+    return box;
+  }
+  function renderScorecard() {
+    if (!R.candidates || !R.candidates.length) return null;
+    var cands = R.candidates, dock = el("div", { "class": "dock", id: "score-dock", role: "region", "aria-live": "polite", "aria-label": T("scorecard.sub") });
+    var cellBtns = [];
+    function select(cid, d) {
+      dock.replaceChildren(buildDock(C[cid], d));
+      cellBtns.forEach(function (b) { var on = b.getAttribute("data-c") === cid && b.getAttribute("data-d") === d; b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("sel", on); });
+    }
+    var odock = el("div", { "class": "dock odock", id: "offers-dock", role: "region", "aria-live": "polite", hidden: true });
+    var obtns = [], openId = null;
+    function closeOdock(fromKey) {
+      if (openId == null) return;
+      var back = fromKey === true && odock.contains(document.activeElement) ? obtns.filter(function (b) { return b.getAttribute("data-c") === openId; })[0] : null;
+      openId = null; odock.hidden = true;
+      obtns.forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+      if (back) back.focus();
+    }
+    closeHooks.push(function (k) { closeOdock(k === true); });
+    function toggleOdock(c) {
+      if (openId === c.id) return closeOdock();
+      popups.forEach(function (d) { d.removeAttribute("open"); });
+      openId = c.id; odock.hidden = false;
+      odock.replaceChildren(el("h3", null, T("offers.listTitle") + " " + cName(c)), offerList(c));
+      obtns.forEach(function (b) { b.setAttribute("aria-expanded", b.getAttribute("data-c") === c.id ? "true" : "false"); });
+    }
+    var thead = el("thead", null, el("tr", null, el("th", { scope: "col" }, ""), cands.map(function (c) {
+      var ob = c.offers.length ? el("button", { type: "button", "class": "offers-btn", "data-c": c.id, "aria-expanded": "false", "aria-controls": "offers-dock", onclick: function () { toggleOdock(c); } }, T("offers.button") + " (" + c.offers.length + ")") : null;
+      if (ob) obtns.push(ob);
+      return el("th", { scope: "col", "class": isExtra(c) ? "col-extra" : "" }, cShort(c), el("span", { "class": "sub" }, money(c.offer.price, c.offer.currency)), el("span", { "class": "sub" }, T("status." + c.status)),
+        el("div", { "class": "gth" }, bestLink(c), el("div", null, ob)));
+    })));
+    var tbody = el("tbody", null, DIMS.map(function (d) {
+      return el("tr", null, el("th", { scope: "row" }, T("dims." + d)), cands.map(function (c) {
+        var x = cellData(c, d), inner;
+        if (d === "D1") inner = [d1Chip(x.state)];
+        else {
+          inner = [scoreChip(x.score)];
+          if (d === "D2" && x.unrounded != null) inner.push(el("span", { "class": "mean" }, T("scorecard.mean") + " " + nf(x.unrounded)));
+          var meta = [x.n != null ? "n=" + x.n : null, x.confidence || null].filter(Boolean).join(" · ");
+          if (meta) inner.push(el("span", { "class": "meta" }, meta));
+          if (d === "D7" && x.partial) inner.push(el("span", { "class": "meta" }, x.partial.split(", ")[0]));
+        }
+        var btn = el("button", { type: "button", "class": "cell", "data-c": c.id, "data-d": d, "aria-pressed": "false", "aria-controls": "score-dock",
+          "aria-label": cName(c) + ", " + T("dims." + d) + ": " + (d === "D1" ? x.state : (x.score == null ? U : x.score)),
+          onclick: function () { select(c.id, d); } }, inner);
+        cellBtns.push(btn);
+        return el("td", { "class": isExtra(c) ? "col-extra" : "" }, btn);
+      }));
+    }));
+    var table = el("table", { "class": "grid", "data-label": T("sections.scorecard") }, el("caption", { "class": "sr" }, T("sections.scorecard")), thead, tbody);
+    var wrap = el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": T("sections.scorecard") }, table);
+    var key = "purchase-report:show-extra", show = true;
+    try { var st = localStorage.getItem(key); if (st !== null) show = st === "1"; } catch (e) {}
+    var hasExtra = cands.some(isExtra);
+    var cb = el("input", { type: "checkbox", id: "show-extra", onchange: function () { wrap.classList.toggle("hide-extra", !cb.checked); try { localStorage.setItem(key, cb.checked ? "1" : "0"); } catch (e) {} } });
+    cb.checked = show; wrap.classList.toggle("hide-extra", !show);
+    var sc = el("span", { "class": "scale" }, T("scorecard.scale") + " :", [0, 1, 2, 3, 4].map(function (i) { return scoreChip(i); }), scoreChip(U));
+    var tools = el("div", { "class": "tools" }, hasExtra ? el("label", { "for": "show-extra" }, cb, T("scorecard.showExtra")) : null, sc);
+    var first = (R.verdicts && R.verdicts.best_value && R.verdicts.best_value.candidate) || cands[0].id;
+    select(first, "D2");
+    var gl = el("dl");
+    LABELS.guide.rows.forEach(function (r) {
+      gl.appendChild(el("dt", null, r.t));
+      gl.appendChild(el("dd", null, r.d, r.list ? el("ul", null, r.list.map(function (s) { return el("li", null, s); })) : null));
+    });
+    var guide = el("details", { "class": "guide" }, el("summary", null, T("guide.title")), gl);
+    return sec("scorecard", "scorecard", el("p", { "class": "lead" }, T("scorecard.lead")), guide, tools, wrap, odock, dock);
+  }
+
+  /* ---- offers ---- */
+  function renderOffers() {
+    var cands = R.candidates.filter(function (c) { return c.offer; });
+    if (!cands.length) return null;
+    var cur = (M.budget || {}).currency || "EUR", rows = [];
+    cands.forEach(function (c) {
+      sortedOffers(c).forEach(function (o, i) {
+        var u = o.url && safeUrl(o.url);
+        var elig = o.is_reference ? chip("good", T("offers.refShort")) : o.eligible === true ? chip("plain", T("offers.eligible")) : o.eligible === false ? chip("warn", T("offers.notEligible")) : chip("unk", U);
+        rows.push(el("tr", { "class": (i ? "alt" : "") + (o.eligible === false ? " inel" : "") },
+          i ? el("td", null, "↳ " + cShort(c)) : el("th", { scope: "row" }, cName(c), c.status !== "ranked" ? el("div", null, chip("plain", T("status." + c.status))) : null),
+          el("td", null, o.seller),
+          el("td", null, T("sellerTypes." + o.seller_type)),
+          el("td", null, chip(c.model_match === "exact" ? "good" : "warn", T("matchNames." + c.model_match))),
+          el("td", { "class": "r num" }, money(o.price, o.currency || cur)),
+          el("td", null, o.tax_delivery || U),
+          el("td", { "class": "num" }, o.date || U),
+          el("td", null, o.in_stock || U),
+          el("td", null, elig, o.eligible === false && o.ineligible_reason ? el("div", { "class": "muted" }, rich(o.ineligible_reason)) : null, o.note ? el("div", { "class": "muted" }, rich(o.note)) : null),
+          el("td", null, u ? el("a", { href: u, rel: "noopener noreferrer" }, T("offers.openPage") + " ↗") : chip("unk", T("offers.noLink")))));
+      });
+    });
+    var table = el("table", { "data-label": T("offers.caption") }, el("caption", { "class": "sr" }, T("offers.caption")),
+      el("thead", null, el("tr", null, ["cand", "seller", "type", "match", "price", "taxDelivery", "date", "stock", "ref", "link"].map(function (k) { return el("th", { scope: "col", "class": k === "price" ? "r" : "" }, T("offers." + k)); }))),
+      el("tbody", null, rows));
+    var kids = [el("p", { "class": "lead" }, T("offers.allLead")), el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": T("offers.caption") }, table)];
+    var sp = R.offers_spread;
+    if (sp) kids.push(el("p", { "class": "spread" }, el("b", null, T("offers.spread") + " : "), sp.scope ? sp.scope + " — " : "",
+      T("offers.min") + " ", el("span", { "class": "num" }, money(sp.min, sp.currency || cur)), " · " + T("offers.median") + " ", el("span", { "class": "num" }, sp.median == null ? U : money(sp.median, sp.currency || cur)),
+      " · " + T("offers.max") + " ", el("span", { "class": "num" }, money(sp.max, sp.currency || cur)), el("br"), el("span", { "class": "muted" }, T("offers.history") + " : "), rich(sp.history_check || U)));
+    if (R.excluded && R.excluded.length) {
+      var ex = el("table", { "data-label": T("offers.excludedTitle") }, el("caption", { "class": "sr" }, T("offers.excludedTitle")),
+        el("thead", null, el("tr", null, el("th", { scope: "col" }, T("offers.cand")), el("th", { scope: "col" }, T("offers.reason")))),
+        el("tbody", null, R.excluded.map(function (e) { return el("tr", null, el("th", { scope: "row" }, e.name), el("td", null, rich(e.reason), " ", sids(e.sources))); })));
+      kids.push(el("details", { "class": "need" }, el("summary", null, T("offers.excludedTitle") + " (" + R.excluded.length + ")"), el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": T("offers.excludedTitle") }, ex)));
+    }
+    return sec("offers", "offers", kids);
+  }
+
+  /* ---- trust ---- */
+  function levelPill(level, prov) {
+    var n = parseInt(String(level || "").replace(/\D/g, ""), 10);
+    var sq = el("span", { "class": "sq", "aria-hidden": "true" }, [1, 2, 3, 4].map(function (i) { return el("i", { "class": !isNaN(n) && i <= n ? "on" : "" }); }));
+    return el("span", { "class": "lv", title: T("trust.level") + " " + (level || U) }, level || U, sq, prov ? chip("warn", T("trust.provisional")) : null);
+  }
+  function pct(x) { return x == null ? U : nf(x, 0) + " %"; }
+  function yn(x) { return x === true ? T("trust.yes") : x === false ? T("trust.no") : U; }
+  function platformRow(p) {
+    var one = Math.max(0, Math.min(100, Number(p.one_star_pct) || 0)), five = Math.max(0, Math.min(100, Number(p.five_star_pct) || 0));
+    var hasBar = p.one_star_pct != null && p.five_star_pct != null;
+    return el("div", { "class": "plat" }, el("b", null, p.platform), " ", sids(p.sources),
+      el("div", { "class": "row num" }, el("span", null, T("trust.rating") + " " + nf(p.rating, 1) + " / 5"), el("span", null, nf(p.count, 0) + " " + T("trust.reviews")),
+        el("span", null, T("trust.claimed") + " : " + yn(p.claimed)), el("span", null, T("trust.invited") + " : " + yn(p.invited)),
+        el("span", null, nf(p.twelve_month_count, 0) + " " + T("trust.last12")), el("span", null, T("trust.read") + " " + (p.read_date || U))),
+      hasBar ? el("div", { "class": "rbar", role: "img", "aria-label": T("trust.oneStar") + " " + pct(p.one_star_pct) + ", " + T("trust.fiveStar") + " " + pct(p.five_star_pct) },
+        el("i", { "class": "one", style: "width:" + one + "%" }), el("i", { "class": "mid" }), el("i", { "class": "five", style: "width:" + five + "%" })) : null,
+      hasBar ? el("div", { "class": "rleg" }, el("span", { "class": "o" }, T("trust.oneStar") + " " + pct(p.one_star_pct)), el("span", { "class": "f" }, T("trust.fiveStar") + " " + pct(p.five_star_pct))) : null,
+      p.note ? el("div", { "class": "muted" }, rich(p.note)) : null);
+  }
+  function entity(e) {
+    var who = (e.candidates || []).map(function (id) { return cShort(C[id]); }).join(", ");
+    return el("article", { "class": "ent" }, el("header", null, el("h4", null, e.name), levelPill(e.level, e.provisional)),
+      who ? el("div", { "class": "who" }, T("trust.forCands") + " : " + who) : null,
+      e.launch ? el("p", { "class": "launch" }, el("b", null, T("trust.launch") + " : "), rich(e.launch.text), " ", sids(e.launch.sources)) : null,
+      (e.platforms || []).map(platformRow),
+      e.themes && e.themes.length ? el("div", null, el("div", { "class": "muted" }, T("trust.themes")), e.themes.map(function (t) { return el("span", { "class": "tag" }, t); })) : null,
+      e.note ? el("p", { "class": "fine" }, rich(e.note)) : null);
+  }
+  function renderTrust() {
+    var Tr = R.trust; if (!Tr) return null;
+    var kids = [];
+    kids.push(el("div", { "class": "cols2" },
+      el("div", null, el("h3", null, T("trust.brand")), (Tr.brands || []).map(entity)),
+      el("div", null, el("h3", null, T("trust.seller")), (Tr.sellers || []).map(entity))));
+    kids.push(el("p", { "class": "fine" }, T("trust.sentence")));
+    if (Tr.review_integrity && Tr.review_integrity.length) {
+      var tb = el("table", { "data-label": T("trust.integrityTitle") }, el("caption", { "class": "sr" }, T("trust.integrityTitle")),
+        el("thead", null, el("tr", null, ["platform", "level2", "result", "volume", "invitedShare", "notes"].map(function (k) { return el("th", { scope: "col" }, T("trust." + k)); }))),
+        el("tbody", null, Tr.review_integrity.map(function (r) {
+          var res = r.result ? chip(r.result === "PASS" ? "good" : r.result === "FAIL" ? "crit" : r.result === "INCONCLUSIVE" ? "warn" : "nc", T("integrity." + r.result), r.result) : chip("plain", T("trust.na"));
+          return el("tr", null, el("th", { scope: "row" }, r.platform), el("td", null, r.level ? T("trust." + r.level) : U), el("td", null, res), el("td", null, r.volume == null ? U : r.volume), el("td", null, r.invited_share == null ? U : r.invited_share), el("td", null, rich(r.notes), " ", sids(r.sources)));
+        })));
+      kids.push(el("h3", { "class": "note-lv" }, T("trust.integrityTitle")), el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": T("trust.integrityTitle") }, tb));
+    }
+    return sec("trust", "trust", kids);
+  }
+
+  /* ---- flags ---- */
+  function flagItems(list) {
+    return el("ul", { "class": "flaglist" }, list.map(function (f) {
+      return el("li", null, el("b", null, f.candidate && C[f.candidate] ? cShort(C[f.candidate]) : (f.candidate || "")), el("span", null, rich(f.text), " ", sids(f.sources)), f.check_state ? checkChip(f.check_state) : null);
+    }));
+  }
+  function renderFlags() {
+    var F = R.flags; if (!F) return null;
+    var kids = [];
+    kids.push(el("div", { "class": "flag-h" }, el("h3", null, T("flags.hard")),
+      F.hard && F.hard.length ? flagItems(F.hard) : el("p", null, F.hard_note ? rich(F.hard_note) : T("flags.noneHard"))));
+    if (F.hard && F.hard.length && F.hard_note) kids[0].appendChild(el("p", { "class": "muted" }, rich(F.hard_note)));
+    if (F.soft && F.soft.length) kids.push(el("div", { "class": "flag-s" }, el("h3", null, T("flags.soft")), flagItems(F.soft)));
+    if (F.checks && F.checks.length) {
+      var tb = el("table", { "class": "checks", "data-label": T("flags.checks") }, el("caption", { "class": "sr" }, T("flags.checks")),
+        el("thead", null, el("tr", null, el("th", { scope: "col" }, T("flags.check")), R.candidates.map(function (c) { return el("th", { scope: "col", "class": isExtra(c) ? "" : "" }, cShort(c)); }))),
+        el("tbody", null, F.checks.map(function (k) {
+          return el("tr", null, el("th", { scope: "row" }, k.name, " ", sids(k.sources)), R.candidates.map(function (c) { var s = (k.states || {})[c.id]; return el("td", null, s ? checkChip(s) : U); }));
+        })));
+      kids.push(el("h3", { "class": "note-lv" }, T("flags.checks")), el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": T("flags.checks") }, tb));
+    }
+    return sec("flags", "flags", kids);
+  }
+
+  /* ---- candidate cards ---- */
+  function renderCandidates() {
+    var best = R.verdicts && R.verdicts.best_value && R.verdicts.best_value.candidate;
+    var soft = (R.flags && R.flags.soft) || [];
+    var cards = R.candidates.map(function (c) {
+      var d2 = (c.scores || {}).D2, d = el("details", { "class": "cand", id: "cand-" + c.id });
+      if (c.id === best) d.setAttribute("open", "");
+      d.appendChild(el("summary", null, el("b", null, cName(c)), el("span", { "class": "num" }, c.offer ? offerLine(c.offer) : ""), chip(c.status === "ranked" ? "accent" : c.status === "conditional" ? "warn" : "unk", T("status." + c.status)), c.d1 ? d1Chip(c.d1.state) : null, d2 ? scoreChip(d2.score) : null));
+      var body = el("div", { "class": "body" });
+      var col1 = el("div", null);
+      if (c.d1) col1.appendChild(el("div", null, el("h4", null, T("candidates.d1")), d1Chip(c.d1.state), " ", rich(c.d1.note), " ", sids(c.d1.sources)));
+      if (c.offer) col1.appendChild(el("div", null, el("h4", null, T("candidates.offer")), el("div", { "class": "num" }, offerLine(c.offer)), el("div", null, c.offer.tax_delivery || ""), el("div", null, T("offers.stock") + " : " + (c.offer.in_stock || U) + " · " + T("matchNames." + c.model_match)),
+        c.offer.note ? el("div", { "class": "muted" }, rich(c.offer.note)) : null));
+      var col2 = el("div", null);
+      var ul = el("ul", { "class": "mini" });
+      ["D2", "D3", "D4", "D5", "D6", "D7", "D8"].forEach(function (k) {
+        var x = (c.scores || {})[k] || { score: U };
+        ul.appendChild(el("li", null, scoreChip(x.score), el("span", null, T("dims." + k), x.n != null ? " (n=" + x.n + ")" : "", x.unrounded != null ? " · " + T("scorecard.mean") + " " + nf(x.unrounded) : "", x.partial && x.score === U ? " · " + x.partial : "", " ", sids(x.sources))));
+      });
+      col2.appendChild(el("h4", null, T("candidates.scores"))); col2.appendChild(ul);
+      var col3 = el("div", null);
+      col3.appendChild(el("h4", null, T("candidates.trust")));
+      if (c.brand_trust) col3.appendChild(el("p", null, el("b", null, T("candidates.brandTrust") + " "), levelPill(c.brand_trust.level, c.brand_trust.provisional), " ", rich(c.brand_trust.note)));
+      if (c.seller_trust) col3.appendChild(el("p", null, el("b", null, T("candidates.sellerTrust") + " "), levelPill(c.seller_trust.level, c.seller_trust.provisional), " ", rich(c.seller_trust.note)));
+      var mine = soft.filter(function (f) { return f.candidate === c.id; });
+      col3.appendChild(el("h4", null, T("candidates.flags")));
+      col3.appendChild(mine.length ? el("ul", null, mine.map(function (f) { return el("li", null, rich(f.text), " ", sids(f.sources), " ", f.check_state ? checkChip(f.check_state) : null); })) : el("p", { "class": "muted" }, T("candidates.noFlags")));
+      if (c.note) { col3.appendChild(el("h4", null, T("candidates.note"))); col3.appendChild(el("p", null, rich(c.note))); }
+      body.appendChild(col1); body.appendChild(col2); body.appendChild(col3);
+      d.appendChild(body);
+      return el("article", { "class": "candwrap" }, offerBlock(c), d);
+    });
+    return sec("candidates", "candidates", el("div", { "class": "cands" }, cards));
+  }
+
+  /* ---- changes, pages, sources, footer ---- */
+  function renderChanges() {
+    var w = R.verdicts && R.verdicts.what_would_change;
+    if (!w || !w.length) return null;
+    return sec("changes", "changes", el("ul", { "class": "changes" }, w.map(function (x) { return el("li", null, rich(x)); })));
+  }
+  function renderPages() {
+    var p = R.pages_to_open; if (!p || !p.length) return null;
+    return sec("pages", "pages", el("p", { "class": "lead" }, T("pages.lead")),
+      el("ol", { "class": "pages" }, p.map(function (x) { var u = x.url && safeUrl(x.url); return el("li", null, rich(x.text), u ? [" ", el("a", { href: u, rel: "noopener noreferrer" }, T("sources.open"))] : null); })));
+  }
+  function renderSources() {
+    var s = R.sources; if (!s || !s.length) return null;
+    var rows = s.map(function (x) {
+      var u = x.url && safeUrl(x.url), extras = (x.extra_urls || []).map(safeUrl).filter(Boolean);
+      return el("tr", { id: x.id }, el("th", { scope: "row", "class": "num" }, x.id),
+        el("td", null, u ? el("a", { href: u, rel: "noopener noreferrer" }, x.title) : x.title, x.note ? el("div", { "class": "muted" }, x.note) : null,
+          extras.map(function (e, i) { return [" ", el("a", { href: e, rel: "noopener noreferrer" }, "(" + (i + 2) + ")")]; })),
+        el("td", null, T("sources.kinds." + x.kind) === "sources.kinds." + x.kind ? (x.kind || U) : T("sources.kinds." + x.kind)),
+        el("td", null, x.tier ? el("span", { "class": "tier tier-" + x.tier, title: T("sources.tierHelp") }, x.tier) : U),
+        el("td", null, x.model_tested || U), el("td", { "class": "num" }, x.published || U), el("td", { "class": "num" }, x.accessed || U),
+        el("td", null, u ? el("a", { href: u, rel: "noopener noreferrer" }, T("sources.open")) : T("sources.noUrl")));
+    });
+    var table = el("table", { "data-label": T("sources.caption") }, el("caption", { "class": "sr" }, T("sources.caption")),
+      el("thead", null, el("tr", null, ["id", "title", "kind", "tier", "tested", "published", "accessed", "link"].map(function (k) { return el("th", { scope: "col" }, T("sources." + k)); }))), el("tbody", null, rows));
+    return sec("sources", "sources", el("p", { "class": "lead" }, T("sources.tierHelp")), el("div", { "class": "scroll", tabindex: "0", role: "region", "aria-label": T("sources.caption") }, table));
+  }
+  function renderFooter() {
+    return el("footer", { "class": "foot" }, el("p", null, el("b", null, T("footer.date") + " " + (M.date || U) + ".")), el("p", null, T("footer.honesty")));
+  }
+
+  /* ---- go ---- */
+  document.documentElement.lang = LANG;
+  document.title = M.title ? M.title.slice(0, 90) : T("pageTitle");
+  renderHeader();
+  var app = document.getElementById("app");
+  var parts = [["verdicts", renderVerdicts], ["ladder", renderLadder], ["scorecard", renderScorecard], ["offers", renderOffers], ["trust", renderTrust], ["flags", renderFlags], ["candidates", renderCandidates], ["changes", renderChanges], ["pages", renderPages], ["sources", renderSources]];
+  var toc = document.getElementById("toc");
+  parts.forEach(function (p) {
+    var n = p[1]();
+    if (!n) return;
+    app.appendChild(n);
+    toc.appendChild(el("a", { href: "#sec-" + p[0] }, T("nav." + p[0])));
+  });
+  app.parentNode.appendChild(renderFooter());
+  if (location.hash && location.hash.length > 1) {
+    var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (t) t.scrollIntoView();
+  }
+})();
+</script>
+</body>
+</html>
