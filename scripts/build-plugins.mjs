@@ -2,7 +2,11 @@
 // Build a Claude Code plugin marketplace from skills/<name>/ directories.
 // One plugin per skill, plugin name = skill name.
 //
-// Usage: node scripts/build-plugins.mjs [--out dist] [--version X.Y.Z] [--root DIR]
+// Usage: node scripts/build-plugins.mjs [--out dist] [--version X.Y.Z]
+//        [--versions '{"<skill>":"X.Y.Z"}'] [--root DIR]
+// Version precedence: the skill's entry in --versions (the `versions` object printed
+// by scripts/next-version.mjs; a built skill missing from it is an error), else
+// --version for every skill (local builds), else plugin.config.json `version`.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,10 +64,15 @@ function copyTree(srcDir, destDir, rel = '') {
 }
 
 /** Build the marketplace tree. Returns {marketplace, plugins}; throws on invalid skills. */
-export function buildPlugins({ root, out, version }) {
+export function buildPlugins({ root, out, version, versions }) {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'plugin.config.json'), 'utf8'));
-  const finalVersion = version ?? config.version;
-  if (!SEMVER.test(finalVersion)) throw new Error(`invalid version '${finalVersion}' (expected X.Y.Z)`);
+  const fallbackVersion = version ?? config.version;
+  if (!SEMVER.test(fallbackVersion)) throw new Error(`invalid version '${fallbackVersion}' (expected X.Y.Z)`);
+  if (versions !== undefined) {
+    for (const [name, v] of Object.entries(versions)) {
+      if (typeof v !== 'string' || !SEMVER.test(v)) throw new Error(`invalid version '${v}' for skill '${name}' in --versions (expected X.Y.Z)`);
+    }
+  }
 
   const skillsDir = path.join(root, 'skills');
   const dirs = fs.existsSync(skillsDir)
@@ -83,11 +92,17 @@ export function buildPlugins({ root, out, version }) {
   }
   if (errors.length) throw new Error(errors.join('\n'));
 
+  if (versions !== undefined) {
+    const missing = skills.filter((s) => !Object.hasOwn(versions, s.name)).map((s) => s.name);
+    if (missing.length) throw new Error(`--versions has no version for skill(s): ${missing.join(', ')}`);
+  }
+  for (const s of skills) s.version = versions !== undefined ? versions[s.name] : fallbackVersion;
+
   const marketplace = {
     name: config.marketplace.name,
     owner: config.marketplace.owner,
     description: config.marketplace.description,
-    plugins: skills.map((s) => ({ name: s.name, source: `./plugins/${s.name}`, description: s.description, version: finalVersion })),
+    plugins: skills.map((s) => ({ name: s.name, source: `./plugins/${s.name}`, description: s.description, version: s.version })),
   };
 
   if (fs.existsSync(out)) {
@@ -102,7 +117,7 @@ export function buildPlugins({ root, out, version }) {
   for (const s of skills) {
     const pluginDir = path.join(out, 'plugins', s.name);
     fs.mkdirSync(path.join(pluginDir, '.claude-plugin'), { recursive: true });
-    const manifest = { name: s.name, description: s.description, author: config.marketplace.owner, version: finalVersion };
+    const manifest = { name: s.name, description: s.description, author: config.marketplace.owner, version: s.version };
     fs.writeFileSync(path.join(pluginDir, '.claude-plugin/plugin.json'), json(manifest));
     copyTree(path.join(skillsDir, s.name), path.join(pluginDir, 'skills', s.name));
   }
@@ -116,7 +131,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     return i === -1 ? def : args[i + 1];
   };
   if (args.includes('--help')) {
-    console.log('Usage: node scripts/build-plugins.mjs [--out dist] [--version X.Y.Z] [--root DIR]');
+    console.log(
+      'Usage: node scripts/build-plugins.mjs [--out dist] [--version X.Y.Z] [--versions JSON] [--root DIR]\n' +
+        '  --version X.Y.Z   one version for every plugin (local builds)\n' +
+        '  --versions JSON   per-skill versions, e.g. \'{"my-skill":"1.2.3"}\' (the "versions" object of next-version.mjs);\n' +
+        '                    takes precedence over --version; every built skill must be listed',
+    );
     process.exit(0);
   }
   const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -126,8 +146,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.error(`Invalid --version '${version}' (expected: X.Y.Z)`);
     process.exit(2);
   }
+  let versions;
+  const rawVersions = opt('--versions', undefined);
+  if (rawVersions !== undefined) {
+    try {
+      versions = JSON.parse(rawVersions);
+      if (versions === null || typeof versions !== 'object' || Array.isArray(versions)) throw new Error('not an object');
+    } catch (e) {
+      console.error(`Invalid --versions (expected a JSON object skill -> X.Y.Z): ${e.message}`);
+      process.exit(2);
+    }
+  }
   try {
-    const result = buildPlugins({ root, out: path.resolve(opt('--out', 'dist')), version });
+    const result = buildPlugins({ root, out: path.resolve(opt('--out', 'dist')), version, versions });
     console.log(`Built ${result.plugins.length} plugin(s): ${result.plugins.join(', ')}`);
   } catch (e) {
     console.error(`BUILD FAILED:\n${e.message}`);

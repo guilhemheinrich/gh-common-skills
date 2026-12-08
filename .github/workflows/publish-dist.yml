@@ -46,17 +46,24 @@ jobs:
         working-directory: skills/purchase-research/scripts/jsonld_probe
         run: python -m unittest discover -s tests
 
-      # Claude Code only offers an update when the plugin `version` string
-      # changes, so each publish gets a new semver derived from the v* tags and
-      # Conventional Commits (see scripts/next-version.mjs).
-      - name: Compute plugin version
+      # Claude Code only offers an update when a plugin `version` string changes,
+      # so each skill is versioned on its own from its `<skill>-v<semver>` tags
+      # and the Conventional Commits touching skills/<skill>/ (see
+      # scripts/next-version.mjs). PLAN is one JSON line:
+      # {"versions": {skill: version}, "release": [{skill, version, tag}]}.
+      # jq is preinstalled on ubuntu-latest.
+      - name: Compute plugin versions
         run: |
-          VERSION="$(node scripts/next-version.mjs)"
-          echo "PLUGIN_VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "Plugin version: $VERSION"
+          set -euo pipefail
+          PLAN="$(node scripts/next-version.mjs)"
+          echo "PLAN=$PLAN" >> "$GITHUB_ENV"
+          echo "Plan: $PLAN"
 
       - name: Build marketplace
-        run: node scripts/build-plugins.mjs --out "$BUILD_DIR" --version "$PLUGIN_VERSION"
+        run: |
+          set -euo pipefail
+          VERSIONS="$(printf '%s' "$PLAN" | jq -c .versions)"
+          node scripts/build-plugins.mjs --out "$BUILD_DIR" --versions "$VERSIONS"
 
       - name: Validate marketplace
         run: |
@@ -107,20 +114,27 @@ jobs:
             echo "dist: no change, nothing to publish"
             exit 0
           fi
-          git -C "$WT" commit -m "chore(dist): publish v$PLUGIN_VERSION ($SHORT_SHA)"
+          RELEASED="$(printf '%s' "$PLAN" | jq -r '[.release[] | "\(.skill)@\(.version)"] | join(", ")')"
+          if [ -z "$RELEASED" ]; then
+            RELEASED="rebuild"
+          fi
+          git -C "$WT" commit -m "chore(dist): publish $RELEASED ($SHORT_SHA)"
           git -C "$WT" push origin dist
 
-      # Tag only after a successful publish, so the next run bumps from it.
-      - name: Tag release
+      # Tag only after a successful publish, so the next run bumps from the
+      # tags. One annotated tag per released skill; never on pull requests.
+      - name: Tag releases
         if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
-          TAG="v$PLUGIN_VERSION"
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
-            echo "$TAG already exists, nothing to tag"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "Plugins $TAG" "$GITHUB_SHA"
-          git push origin "refs/tags/$TAG"
+          printf '%s' "$PLAN" | jq -r '.release[] | [.tag, .skill, .version] | @tsv' |
+          while IFS=$'\t' read -r TAG SKILL VERSION; do
+            if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+              echo "$TAG already exists, nothing to tag"
+              continue
+            fi
+            git tag -a "$TAG" -m "$SKILL $VERSION" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          done

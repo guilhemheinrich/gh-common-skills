@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildPlugins, parseFrontmatter } from './build-plugins.mjs';
-import { commitBump, nextVersion } from './next-version.mjs';
+import { commitBump, nextVersion, versionsForRef } from './next-version.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(repo, 'scripts/build-plugins.mjs');
@@ -192,4 +192,164 @@ test('nextVersion', () => {
   assert.equal(nextVersion('0.1.4', ['fix: a', 'feat: b']), '0.2.0');
   assert.equal(nextVersion('1.2.3', ['feat: b', 'fix!: c']), '2.0.0');
   assert.throws(() => nextVersion('1.2', []), /invalid base version/);
+});
+
+test('--versions: per-skill versions in marketplace.json and plugin.json', () => {
+  const root = fakeRoot({
+    a: '---\nname: a\ndescription: Skill a\n---\n',
+    b: '---\nname: b\ndescription: Skill b\n---\n',
+  });
+  const out = tmp();
+  buildPlugins({ root, out, version: '9.9.9', versions: { a: '1.2.3', b: '0.4.0' } });
+  const m = readJson(path.join(out, '.claude-plugin/marketplace.json'));
+  assert.deepEqual(m.plugins.map((p) => [p.name, p.version]), [['a', '1.2.3'], ['b', '0.4.0']]);
+  assert.equal(readJson(path.join(out, 'plugins/a/.claude-plugin/plugin.json')).version, '1.2.3');
+  assert.equal(readJson(path.join(out, 'plugins/b/.claude-plugin/plugin.json')).version, '0.4.0');
+  // Without --versions, --version applies to every skill.
+  const out2 = tmp();
+  buildPlugins({ root, out: out2, version: '7.7.7' });
+  assert.deepEqual(readJson(path.join(out2, '.claude-plugin/marketplace.json')).plugins.map((p) => p.version), ['7.7.7', '7.7.7']);
+});
+
+test('--versions: error when a built skill is missing from the map or a version is invalid', () => {
+  const root = fakeRoot({
+    a: '---\nname: a\ndescription: Skill a\n---\n',
+    b: '---\nname: b\ndescription: Skill b\n---\n',
+  });
+  assert.throws(() => buildPlugins({ root, out: path.join(tmp(), 'o'), versions: { a: '1.0.0' } }), /no version for skill\(s\): b/);
+  assert.throws(() => buildPlugins({ root, out: path.join(tmp(), 'o'), versions: { a: '1.0.0', b: 'x' } }), /invalid version 'x' for skill 'b'/);
+  const r = spawnSync('node', [cli, '--root', root, '--out', path.join(tmp(), 'o'), '--versions', JSON.stringify({ a: '1.0.0' })], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /no version for skill\(s\): b/);
+  const bad = spawnSync('node', [cli, '--root', root, '--out', path.join(tmp(), 'o'), '--versions', '{oops'], { encoding: 'utf8' });
+  assert.equal(bad.status, 2);
+  const ok = path.join(tmp(), 'o');
+  execFileSync('node', [cli, '--root', root, '--out', ok, '--versions', JSON.stringify({ a: '1.0.0', b: '2.0.0' })], { encoding: 'utf8' });
+  assert.equal(readJson(path.join(ok, 'plugins/b/.claude-plugin/plugin.json')).version, '2.0.0');
+});
+
+// ---- per-skill versioning on a throwaway git repository ----
+
+const SEED = '0.1.0';
+const git = (cwd, ...args) => execFileSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
+
+/** Write files ({relative path: content}) and commit them with the given message. */
+function commit(cwd, message, files) {
+  for (const [rel, content] of Object.entries(files)) {
+    const file = path.join(cwd, ...rel.split('/'));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  }
+  git(cwd, 'add', '-A');
+  git(cwd, 'commit', '-m', message);
+}
+
+/** Git repository with skills a and b, plugin.config.json and one initial commit. */
+function gitFixture() {
+  const cwd = tmp();
+  git(cwd, 'init', '-q');
+  git(cwd, 'config', 'user.name', 'Test');
+  git(cwd, 'config', 'user.email', 'test@example.com');
+  commit(cwd, 'chore: init', {
+    'plugin.config.json': JSON.stringify({ version: SEED }),
+    'README.md': 'readme\n',
+    'skills/a/SKILL.md': '---\nname: a\ndescription: Skill a\n---\n',
+    'skills/b/SKILL.md': '---\nname: b\ndescription: Skill b\n---\n',
+  });
+  return cwd;
+}
+
+const tag = (cwd, name) => git(cwd, 'tag', '-a', name, '-m', name);
+const plan = (cwd, ref = 'HEAD') => versionsForRef({ cwd, ref, seed: SEED });
+const released = (p) => p.release.map((r) => r.skill);
+
+test('versions: first release is the seed patch bump for every skill', () => {
+  const cwd = gitFixture();
+  const p = plan(cwd);
+  assert.deepEqual(p.versions, { a: '0.1.1', b: '0.1.1' });
+  assert.deepEqual(p.release, [
+    { skill: 'a', version: '0.1.1', tag: 'a-v0.1.1' },
+    { skill: 'b', version: '0.1.1', tag: 'b-v0.1.1' },
+  ]);
+});
+
+function tagged() {
+  const cwd = gitFixture();
+  tag(cwd, 'a-v0.1.1');
+  tag(cwd, 'b-v0.1.1');
+  return cwd;
+}
+
+test('versions: tags on HEAD are reused without release', () => {
+  const cwd = tagged();
+  const p = plan(cwd);
+  assert.deepEqual(p.versions, { a: '0.1.1', b: '0.1.1' });
+  assert.deepEqual(p.release, []);
+});
+
+test('versions: a fix touching only skill a bumps a and leaves b unchanged', () => {
+  const cwd = tagged();
+  commit(cwd, 'fix(a): x', { 'skills/a/SKILL.md': '---\nname: a\ndescription: Skill a v2\n---\n' });
+  const p = plan(cwd);
+  assert.deepEqual(p.versions, { a: '0.1.2', b: '0.1.1' });
+  assert.deepEqual(p.release, [{ skill: 'a', version: '0.1.2', tag: 'a-v0.1.2' }]);
+});
+
+test('versions: a feat touching only skill b bumps b minor, a unchanged', () => {
+  const cwd = tagged();
+  commit(cwd, 'feat(b): y', { 'skills/b/new.md': 'new\n' });
+  const p = plan(cwd);
+  assert.deepEqual(p.versions, { a: '0.1.1', b: '0.2.0' });
+  assert.deepEqual(released(p), ['b']);
+});
+
+test('versions: a commit touching both skills bumps each by its own type', () => {
+  const cwd = tagged();
+  commit(cwd, 'feat: both', { 'skills/a/x.md': 'x\n', 'skills/b/x.md': 'x\n' });
+  commit(cwd, 'fix(a): only a', { 'skills/a/y.md': 'y\n' });
+  const p = plan(cwd);
+  assert.deepEqual(p.versions, { a: '0.2.0', b: '0.2.0' });
+  assert.deepEqual(released(p), ['a', 'b']);
+});
+
+test('versions: changes outside skills/ bump nothing', () => {
+  const cwd = tagged();
+  commit(cwd, 'feat: readme', { 'README.md': 'changed\n' });
+  commit(cwd, 'fix!: scripts', { 'scripts/build.mjs': 'x\n', 'plugin.config.json': JSON.stringify({ version: SEED, extra: true }) });
+  const p = plan(cwd);
+  assert.deepEqual(p.versions, { a: '0.1.1', b: '0.1.1' });
+  assert.deepEqual(p.release, []);
+});
+
+test('versions: a breaking feat! bumps major', () => {
+  const cwd = tagged();
+  commit(cwd, 'feat(a)!: drop old format', { 'skills/a/z.md': 'z\n' });
+  const p = plan(cwd);
+  assert.deepEqual(p.versions, { a: '1.0.0', b: '0.1.1' });
+  assert.deepEqual(released(p), ['a']);
+});
+
+test('versions: a docs commit touching a skill still gives a patch', () => {
+  const cwd = tagged();
+  commit(cwd, 'docs(b): wording', { 'skills/b/SKILL.md': '---\nname: b\ndescription: Skill b docs\n---\n' });
+  const p = plan(cwd);
+  assert.deepEqual(p.versions, { a: '0.1.1', b: '0.1.2' });
+  assert.deepEqual(released(p), ['b']);
+});
+
+test('versions: the latest tag wins and an older ref still resolves', () => {
+  const cwd = tagged();
+  commit(cwd, 'fix(a): one', { 'skills/a/1.md': '1\n' });
+  tag(cwd, 'a-v0.1.2');
+  commit(cwd, 'fix(a): two', { 'skills/a/2.md': '2\n' });
+  assert.deepEqual(plan(cwd).versions, { a: '0.1.3', b: '0.1.1' });
+  assert.deepEqual(plan(cwd, 'HEAD~1').versions, { a: '0.1.2', b: '0.1.1' });
+  assert.deepEqual(plan(cwd, 'HEAD~1').release, []);
+});
+
+test('versions: next-version CLI prints the plan of this repository as one JSON object', () => {
+  const out = execFileSync('node', [path.join(repo, 'scripts/next-version.mjs')], { cwd: repo, encoding: 'utf8' });
+  const real = JSON.parse(out);
+  assert.ok(real.versions && typeof real.versions['purchase-research'] === 'string');
+  assert.ok(Array.isArray(real.release));
 });
